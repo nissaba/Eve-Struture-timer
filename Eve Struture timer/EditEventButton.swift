@@ -18,7 +18,7 @@ struct EditEventButton: View {
     
     var body: some View {
         Button {
-            print("edit")
+            Log.debug("edit")
             showSheet?.wrappedValue = true
         } label: {
             Label("Edit Event", systemImage: "pencil")

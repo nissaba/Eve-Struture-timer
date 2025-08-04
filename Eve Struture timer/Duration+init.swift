@@ -8,7 +8,7 @@
 import Foundation
 
 extension Duration: CustomStringConvertible {
-    var description: String {
+    public var description: String {
         var components: [String] = []
         if days > 0 { components.append("\(days)d") }
         if hours > 0 { components.append("\(hours)h") }

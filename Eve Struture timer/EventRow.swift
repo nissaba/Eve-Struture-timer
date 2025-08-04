@@ -110,7 +110,7 @@ private extension EventRow {
                 Task{
                  let success = await event.addToCalendar()
                     if success {
-                        print("Event added to calendar")
+                        Log.info("Event added to calendar")
                         //save and if error show an alert
                         do{
                            try context.save()

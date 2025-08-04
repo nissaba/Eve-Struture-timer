@@ -77,10 +77,15 @@ struct PreviewWrapper: View {
 }
 
 
-struct Duration: Equatable {
-    var days: Int = 0
-    var hours: Int = 0
-    var minutes: Int = 0
+public struct Duration: Equatable {
+    public init(days: Int = 0, hours: Int = 0, minutes: Int = 0) {
+        self.days = days
+        self.hours = hours
+        self.minutes = minutes
+    }
+    public var days: Int = 0
+    public var hours: Int = 0
+    public var minutes: Int = 0
 }
 
 struct DurationPickers: View {

@@ -81,7 +81,7 @@ struct EventList: View {
                 now = newDate
             }
             .onChange(of: selected) { old, new in
-                print("Selection changed: \(String(describing: new?.systemName))")
+                Log.debug("Selection changed: \(String(describing: new?.systemName))")
             }
             .onChange(of: deleteRequested) { _, newValue in
                 guard newValue == true, let event = selected else { return }

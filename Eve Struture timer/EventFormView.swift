@@ -60,7 +60,7 @@ struct EventFormView: View {
             if viewModel.isAllValid {
                 viewModel.calculateFutureTime()
             } else {
-                print("not valid")
+                Log.debug("not valid")
             }
         }
         .frame(width: Constants.formWidth, height: Constants.formHeight)

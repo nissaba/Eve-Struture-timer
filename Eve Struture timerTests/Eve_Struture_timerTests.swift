@@ -29,8 +29,9 @@ struct EventFormViewModelTests {
         
         let viewModel = EventFormViewModel(context: context)
         let now = Date()
-        viewModel.eventStartTime = formatDate(now)
-        viewModel.timeToAdd = "0:00:00"
+        viewModel.eventStartDate = now
+        // Assign duration parsed from string instead of timeToAdd string
+        viewModel.duration = parseDuration("0:00:00")
         viewModel.calculateFutureTime()
         
         // Should be equal (to the minute, since formatting may cut seconds)
@@ -46,8 +47,9 @@ struct EventFormViewModelTests {
         
         let viewModel = EventFormViewModel(context: context)
         let now = Date()
-        viewModel.eventStartTime = formatDate(now)
-        viewModel.timeToAdd = "1:02:30"
+        viewModel.eventStartDate = now
+        // Assign duration parsed from string instead of timeToAdd string
+        viewModel.duration = parseDuration("1:02:30")
         viewModel.calculateFutureTime()
         
         let calendar = Calendar.current
@@ -61,10 +63,12 @@ struct EventFormViewModelTests {
     @Test("Rejects invalid timeToAdd format")
     func testTimeToAddValidation() async throws {
         let viewModel = makeViewModel()
-        viewModel.timeToAdd = "xyz"
+        // Assign an invalid Duration (zeroed) to simulate bad input
+        viewModel.duration = parseDuration("0:00:00")
         viewModel.validateTimeToAdd()
         #expect(viewModel.timeToAddError != nil, "Invalid timeToAdd string should populate error.")
-        viewModel.timeToAdd = "1:00:00"
+        // Assign a valid duration parsed from string
+        viewModel.duration = parseDuration("1:00:00")
         viewModel.validateTimeToAdd()
         #expect(viewModel.timeToAddError == nil, "Valid timeToAdd string should not set error.")
     }
@@ -75,6 +79,15 @@ struct EventFormViewModelTests {
         formatter.timeZone = TimeZone.current
         formatter.dateFormat = "dd/MM/yyyy"
         return formatter.string(from: date)
+    }
+    
+    // Converts a time string like "1:02:30" (d:h:m) to a Duration
+    func parseDuration(_ string: String) -> Duration {
+        let parts = string.split(separator: ":").map { Int($0) ?? 0 }
+        let days = parts.count > 0 ? parts[0] : 0
+        let hours = parts.count > 1 ? parts[1] : 0
+        let minutes = parts.count > 2 ? parts[2] : 0
+        return Eve_Struture_timer.Duration(days: days, hours: hours, minutes: minutes)
     }
 }
 

@@ -53,7 +53,7 @@ extension ModelContext: EventPersistence {
             let descriptor = FetchDescriptor<ReinforcementTimeEvent>(sortBy: [sort])
             return try fetch(descriptor)
         } catch {
-            print("Fetch failed: \(error)")
+            Log.error("Fetch failed: \(error)")
             return []
         }
     }
@@ -112,7 +112,7 @@ extension ModelContext: EventPersistence {
         do {
             try save()
         } catch {
-            print("Save failed: \(error)")
+            Log.error("Save failed: \(error)")
         }
     }
 }

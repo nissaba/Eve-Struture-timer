@@ -14,25 +14,57 @@ import EventKit
 /// This class stores details such as when the event was created, when it is due, its location, and whether it is defensive or offensive.
 /// It also provides functionality to add the event to the user's calendar.
 @Model
-class ReinforcementTimeEvent: Identifiable {
+public class ReinforcementTimeEvent: Identifiable, Codable {
     
     /// The date when the event was scheduled or created.
-    var createdDate: Date
+    public var createdDate: Date
     
     /// The date when the reinforcement event is due.
-    var dueDate: Date
+    public var dueDate: Date
     
     /// The name of the system where the event is taking place.
-    var systemName: String
+    public var systemName: String
     
     /// The planet number associated with the event.
-    var locationInfo: String?
+    public var locationInfo: String?
     
     /// A flag indicating whether this is a defensive event (`true`) or an offensive event (`false`).
-    var isDefence: Bool
+    public var isDefence: Bool
     
     /// A id to a event that was created in the calendar
-    var calendarEventUUID: String?
+    public var calendarEventUUID: String?
+    
+    public var character: CharacterData?
+    
+    // MARK: - Codable
+    enum CodingKeys: String, CodingKey {
+        case createdDate, dueDate, systemName, locationInfo, isDefence, calendarEventUUID
+        // character intentionally omitted
+    }
+    
+    public required convenience init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let createdDate = try container.decode(Date.self, forKey: .createdDate)
+        let dueDate = try container.decode(Date.self, forKey: .dueDate)
+        let systemName = try container.decode(String.self, forKey: .systemName)
+        let locationInfo = try container.decodeIfPresent(String.self, forKey: .locationInfo)
+        let isDefence = try container.decode(Bool.self, forKey: .isDefence)
+        let calendarEventUUID = try container.decodeIfPresent(String.self, forKey: .calendarEventUUID)
+        self.init(createdDate: createdDate, dueDate: dueDate, systemName: systemName, locationInfo: locationInfo, isDefence: isDefence)
+        self.calendarEventUUID = calendarEventUUID
+        // self.character intentionally not decoded
+    }
+    
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(createdDate, forKey: .createdDate)
+        try container.encode(dueDate, forKey: .dueDate)
+        try container.encode(systemName, forKey: .systemName)
+        try container.encode(locationInfo, forKey: .locationInfo)
+        try container.encode(isDefence, forKey: .isDefence)
+        try container.encode(calendarEventUUID, forKey: .calendarEventUUID)
+        // character intentionally not encoded
+    }
     
     /// Initializes a new reinforcement time event.
     ///
@@ -42,7 +74,7 @@ class ReinforcementTimeEvent: Identifiable {
     ///   - systemName: The name of the system where the event occurs.
     ///   - planet: The planet number associated with the event.
     ///   - isDefence: A Boolean indicating whether the event is defensive (`true`) or offensive (`false`).
-    init(createdDate: Date = Date(), dueDate: Date, systemName: String, locationInfo: String?, isDefence: Bool) {
+    public init(createdDate: Date = Date(), dueDate: Date, systemName: String, locationInfo: String?, isDefence: Bool) {
         self.createdDate = createdDate
         self.dueDate = dueDate
         self.systemName = systemName
@@ -53,14 +85,14 @@ class ReinforcementTimeEvent: Identifiable {
     /// The remaining time interval until the event occurs.
     ///
     /// - Returns: The time interval in seconds from the current moment until the event's due date. Negative if the event is past due.
-    var remainingTime: TimeInterval {
+    public var remainingTime: TimeInterval {
         return dueDate.timeIntervalSinceNow
     }
     
     /// A formatted string representation of the event's creation date.
     ///
     /// - Returns: A string formatted as `"dd/MM/yyyy HH:mm"` representing when the event was created.
-    var createdDateString: String {
+    public var createdDateString: String {
         let formater = DateFormatter()
         formater.dateFormat = "dd/MM/yyyy HH:mm"
         return formater.string(from: createdDate)
@@ -69,7 +101,7 @@ class ReinforcementTimeEvent: Identifiable {
     /// Indicates whether the event's due date is in the past.
     ///
     /// - Returns: `true` if the event is past due, otherwise `false`.
-    var isPastDue: Bool {
+    public var isPastDue: Bool {
         return remainingTime < 0
     }
     
@@ -77,7 +109,7 @@ class ReinforcementTimeEvent: Identifiable {
     ///
     /// This async function handles permission requests for calendar access and creates the event if access is granted.
     /// - Returns: A Boolean indicating whether the event was successfully added to the calendar.
-    func addToCalendar() async -> Bool {
+    public func addToCalendar() async -> Bool {
         let store = EKEventStore()
         
         do {
@@ -105,23 +137,23 @@ class ReinforcementTimeEvent: Identifiable {
             }
             
             guard hasAccess else {
-                print("Calendar access denied.")
+                Log.warning("Calendar access denied.")
                 return false
             }
             
             guard let calendar = store.defaultCalendarForNewEvents else {
-                print("No default calendar available.")
+                Log.warning("No default calendar available.")
                 return false
             }
             
             let success = createEvent(using: store, calendar: calendar)
             if success {
-                print("Event added to calendar.")
+                Log.info("Event added to calendar.")
             }
             return success
             
         } catch {
-            print("Failed to get calendar access: \(error.localizedDescription)")
+            Log.error("Failed to get calendar access: \(error.localizedDescription)")
             return false
         }
     }
@@ -146,11 +178,11 @@ class ReinforcementTimeEvent: Identifiable {
         event.calendar = calendar
 
         if !calendar.allowsContentModifications {
-            print("Error: The calendar does not allow adding events.")
+            Log.error("The calendar does not allow adding events.")
             return false
         }
-        print("Calendar: \(calendar.title), allows modifications: \(calendar.allowsContentModifications)")
-        print("Start date: \(String(describing: event.startDate)), End date: \(String(describing: event.endDate))")
+        Log.debug("Calendar: \(calendar.title), allows modifications: \(calendar.allowsContentModifications)")
+        Log.debug("Start date: \(String(describing: event.startDate)), End date: \(String(describing: event.endDate))")
 
         do {
             try store.save(event, span: .thisEvent)
@@ -158,7 +190,7 @@ class ReinforcementTimeEvent: Identifiable {
             
             return true
         } catch {
-            print("Failed to save event. Error: \(error). Possible causes: permissions not granted, invalid calendar, or invalid dates.")
+            Log.error("Failed to save event. Error: \(error). Possible causes: permissions not granted, invalid calendar, or invalid dates.")
             return false
         }
     }
@@ -166,21 +198,21 @@ class ReinforcementTimeEvent: Identifiable {
     /// Prints debug information about all calendars available in the event store.
     ///
     /// This method lists each calendar's title, whether it allows modifications, and its type.
-    static func debugPrintAllCalendars() {
+    public static func debugPrintAllCalendars() {
         let store = EKEventStore()
         let calendars = store.calendars(for: .event)
-        print("enumerating calendars:")
+        Log.debug("enumerating calendars:")
         for calendar in calendars {
-            print("Calendar: \(calendar.title), Writable: \(calendar.allowsContentModifications), Type: \(calendar.type.rawValue)")
+            Log.debug("Calendar: \(calendar.title), Writable: \(calendar.allowsContentModifications), Type: \(calendar.type.rawValue)")
         }
     }
     
     /// Updates the event in the user's calendar if `calendarEventUUID` is set.
     ///
     /// This method will fetch the event using its identifier and update its fields to reflect the current object's state.
-    func updateCalendarEvent() {
+    public func updateCalendarEvent() {
         guard let uuid = calendarEventUUID else {
-            print("No calendarEventUUID set; cannot update event.")
+            Log.warning("No calendarEventUUID set; cannot update event.")
             return
         }
         let store = EKEventStore()
@@ -198,15 +230,15 @@ class ReinforcementTimeEvent: Identifiable {
                     }
                     do {
                         try store.save(event, span: .thisEvent)
-                        print("Event updated in calendar.")
+                        Log.info("Event updated in calendar.")
                     } catch {
-                        print("Failed to update event. Error: \(error)")
+                        Log.error("Failed to update event. Error: \(error)")
                     }
                 } else {
-                    print("No event found in calendar with identifier: \(uuid)")
+                    Log.warning("No event found in calendar with identifier: \(uuid)")
                 }
             } else {
-                print("Calendar access denied: \(error?.localizedDescription ?? "unknown error")")
+                Log.error("Calendar access denied: \(error?.localizedDescription ?? "unknown error")")
             }
         }
         if #available(macOS 14, *) {
@@ -219,9 +251,9 @@ class ReinforcementTimeEvent: Identifiable {
     /// Deletes the calendar event associated with this reinforcement event, if `calendarEventUUID` is set.
     ///
     /// Requests permission to access the calendar, then removes the event by its identifier.
-    func deleteCalendarEvent() {
+    public func deleteCalendarEvent() {
         guard let uuid = calendarEventUUID else {
-            print("No calendarEventUUID set; cannot delete event.")
+            Log.warning("No calendarEventUUID set; cannot delete event.")
             return
         }
         let store = EKEventStore()
@@ -230,15 +262,15 @@ class ReinforcementTimeEvent: Identifiable {
                 if let event = store.event(withIdentifier: uuid) {
                     do {
                         try store.remove(event, span: .thisEvent)
-                        print("Event deleted from calendar.")
+                        Log.info("Event deleted from calendar.")
                     } catch {
-                        print("Failed to delete event. Error: \(error)")
+                        Log.error("Failed to delete event. Error: \(error)")
                     }
                 } else {
-                    print("No event found in calendar with identifier: \(uuid)")
+                    Log.warning("No event found in calendar with identifier: \(uuid)")
                 }
             } else {
-                print("Calendar access denied: \(error?.localizedDescription ?? "unknown error")")
+                Log.error("Calendar access denied: \(error?.localizedDescription ?? "unknown error")")
             }
         }
         if #available(macOS 14, *) {

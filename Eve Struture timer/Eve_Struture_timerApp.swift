@@ -13,6 +13,7 @@ import SwiftUI
 @main
 struct MyApp: App {
     @StateObject private var selectionModel = SelectionModel()
+    @StateObject private var oAuthManager = AuthManager()
     @State private var showingAbout = false
     @State private var showingHelp = false
 
@@ -28,6 +29,7 @@ struct MyApp: App {
                 }
         }
         .environmentObject(selectionModel)
+        .environmentObject(oAuthManager)
         .windowResizability(.contentSize)
         .modelContainer(for: ReinforcementTimeEvent.self)
         //.commandsRemoved()
@@ -44,6 +46,12 @@ struct MyApp: App {
                 .keyboardShortcut("?", modifiers: .command)
             }
 
+            CommandMenu("Eve ESI"){
+                LoginButton()
+                    .environmentObject(oAuthManager)
+                    .keyboardShortcut("L")
+            }
+            
             CommandMenu("Events") {
                 EditEventButton().keyboardShortcut("E")  // Keyboard shortcut for quick access.
                 AddEventToCalendarButton().keyboardShortcut("F")
