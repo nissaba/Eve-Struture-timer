@@ -97,8 +97,13 @@ struct EventFormView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 2)
-                DatePicker(selection: $viewModel.eventStartDate) { EmptyView() }
-                    .datePickerStyle(.compact) // or .graphical for a calendar style
+                    .accessibilityAddTraits(.isHeader)
+                DatePicker(
+                    Constants.eventStartTime,
+                    selection: $viewModel.eventStartDate
+                )
+                    .labelsHidden()
+                    .datePickerStyle(.compact)
                     .padding(.top, 6)
                     .padding(.horizontal, 8)
                     .background(
@@ -106,15 +111,20 @@ struct EventFormView: View {
                             .stroke(Color.gray.opacity(0.2))
                     )
                     .environment(\.timeZone, viewModel.isUTC ? TimeZone(identifier: "UTC")! : TimeZone.current)
+                    .accessibilityLabel(Text(Constants.eventStartTime))
+                    .accessibilityHint(Text(viewModel.isUTC ? Constants.timeAsUTC : Constants.timeAsLocal))
                 Text(viewModel.isUTC ? Constants.timeAsUTC : Constants.timeAsLocal)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
             .padding()
             
             HStack {
                 Text(.duration)
+                    .accessibilityHidden(true)
                 DurationPicker(duration: $viewModel.duration)
+                    .accessibilityLabel(Text(.duration))
             }
 
             HStack{

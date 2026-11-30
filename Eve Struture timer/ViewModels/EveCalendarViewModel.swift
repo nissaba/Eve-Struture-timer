@@ -6,13 +6,22 @@
 import Foundation
 import EazyRestClient
 
-/// Row model for the EVE character calendar list.
+/// One connected character who can see a shared EVE calendar event.
+struct EveCalendarAttendee: Identifiable, Hashable {
+    let characterId: Int
+    let characterName: String
+    var response: String
+
+    var id: Int { characterId }
+}
+
+/// Row model for the EVE character calendar list (deduplicated by `eventId`).
 struct EveCalendarListItem: Identifiable, Hashable {
     let eventId: Int
     let title: String
     let eventDate: Date
     let importance: Int
-    var response: String
+    var attendees: [EveCalendarAttendee]
     var macCalendarEventID: String?
 
     var id: Int { eventId }
@@ -20,6 +29,65 @@ struct EveCalendarListItem: Identifiable, Hashable {
     var isInMacCalendar: Bool { macCalendarEventID != nil }
 
     var isPast: Bool { eventDate < Date() }
+
+    /// EventKit map key — shared across characters for the same ESI event.
+    var eventKitMapKey: String { String(eventId) }
+
+    /// Character used for detail fetch / EventKit add when any attendee works.
+    var primaryCharacterId: Int {
+        attendees.first?.characterId ?? 0
+    }
+
+    var characterNamesLabel: String {
+        attendees.map(\.characterName).joined(separator: ", ")
+    }
+
+    func matches(searchText: String) -> Bool {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return true }
+        if title.localizedCaseInsensitiveContains(query) { return true }
+        if attendees.contains(where: { $0.characterName.localizedCaseInsensitiveContains(query) }) {
+            return true
+        }
+        if attendees.contains(where: {
+            Self.responseLabel(for: $0.response).localizedCaseInsensitiveContains(query)
+        }) {
+            return true
+        }
+        return false
+    }
+
+    static func responseLabel(for raw: String) -> String {
+        switch raw {
+        case "accepted": String(localized: .calendarResponseAccepted)
+        case "declined": String(localized: .calendarResponseDeclined)
+        case "tentative": String(localized: .calendarResponseTentative)
+        default: String(localized: .calendarResponseNotResponded)
+        }
+    }
+}
+
+/// Month/year section for the calendar list (nearest events first within each month).
+struct EveCalendarMonthSection: Identifiable, Hashable {
+    let year: Int
+    let month: Int
+    let events: [EveCalendarListItem]
+
+    var id: String { "\(year)-\(month)" }
+
+    var title: String {
+        var components = DateComponents()
+        components.year = year
+        components.month = month
+        components.day = 1
+        guard let date = Calendar.current.date(from: components) else {
+            return "\(month)/\(year)"
+        }
+        let formatter = DateFormatter()
+        formatter.locale = .current
+        formatter.setLocalizedDateFormatFromTemplate("MMMM yyyy")
+        return formatter.string(from: date)
+    }
 }
 
 @MainActor
@@ -28,16 +96,50 @@ final class EveCalendarViewModel: ObservableObject {
     @Published private(set) var isLoading = false
     @Published var errorMessage: String?
 
+    /// Events grouped by month/year, ordered chronologically (nearest month first).
+    func monthSections(matching searchText: String = "") -> [EveCalendarMonthSection] {
+        let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let filtered: [EveCalendarListItem]
+        if trimmed.isEmpty {
+            filtered = events
+        } else {
+            filtered = events.filter { $0.matches(searchText: trimmed) }
+        }
+
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: filtered) { event -> DateComponents in
+            calendar.dateComponents([.year, .month], from: event.eventDate)
+        }
+        return grouped.keys
+            .sorted {
+                let lhs = ($0.year ?? 0, $0.month ?? 0)
+                let rhs = ($1.year ?? 0, $1.month ?? 0)
+                return lhs < rhs
+            }
+            .compactMap { components in
+                guard let year = components.year, let month = components.month,
+                      let sectionEvents = grouped[components] else { return nil }
+                return EveCalendarMonthSection(
+                    year: year,
+                    month: month,
+                    events: sectionEvents.sorted { $0.eventDate < $1.eventDate }
+                )
+            }
+    }
+
     private static let mapDefaultsKey = "EveCalendarEventKitMap"
-    private static let esiClient = EazyRestClient(baseURL: "https://esi.evetech.net/latest/")
+    private static let esiClient = EazyRestClient(baseURL: "https://esi.evetech.net/")
 
     private var eventKitMap: [String: String] {
         get { UserDefaults.standard.dictionary(forKey: Self.mapDefaultsKey) as? [String: String] ?? [:] }
         set { UserDefaults.standard.set(newValue, forKey: Self.mapDefaultsKey) }
     }
 
-    func refresh(characterID: Int?, accessToken: String?) async {
-        guard let characterID, let accessToken, !accessToken.isEmpty else {
+    /// Loads and merges calendar events for every visible connected character.
+    /// Shared corp/alliance invites share the same `event_id` and are shown once.
+    func refresh(using accountStore: CharacterAccountStore) async {
+        let visible = accountStore.visibleCalendarAccounts
+        guard !visible.isEmpty else {
             events = []
             errorMessage = nil
             return
@@ -47,49 +149,235 @@ final class EveCalendarViewModel: ObservableObject {
         errorMessage = nil
         defer { isLoading = false }
 
-        let request = CharacterCalendarListRequest(
-            characterId: characterID,
-            accessToken: accessToken,
-            fromEvent: nil
-        )
+        var byEventId: [Int: EveCalendarListItem] = [:]
+        var failures: [String] = []
+        var reauthNeeded: [String] = []
+        let map = eventKitMap
+        let now = Date()
 
-        do {
-            let summaries = try await Self.esiClient.send(request)
-            let map = eventKitMap
-            events = summaries.compactMap { summary in
-                guard let date = summary.eventDate else { return nil }
-                let key = String(summary.event_id)
-                return EveCalendarListItem(
-                    eventId: summary.event_id,
-                    title: summary.title ?? "Event \(summary.event_id)",
-                    eventDate: date,
-                    importance: summary.importance ?? 0,
-                    response: summary.event_response ?? "not_responded",
-                    macCalendarEventID: map[key]
-                )
+        for account in visible {
+            if Task.isCancelled { return }
+
+            guard accountStore.accessToken(for: account.id) != nil else {
+                reauthNeeded.append(account.name)
+                continue
             }
-            .sorted { $0.eventDate < $1.eventDate }
-        } catch {
-            Log.error("Failed to load EVE calendar: \(error)")
-            errorMessage = error.localizedDescription
-            events = []
+
+            do {
+                let summaries = try await fetchSummaries(
+                    characterId: account.id,
+                    accountStore: accountStore
+                )
+                // Corp/alliance invites often have a stale `event_response` on the list
+                // endpoint; detail is short-cached and matches in-game better.
+                let responsesByEventId = await fetchDetailResponses(
+                    for: summaries,
+                    characterId: account.id,
+                    accountStore: accountStore
+                )
+                for summary in summaries {
+                    guard let date = summary.eventDate, date >= now else { continue }
+                    let canonical = responsesByEventId[summary.event_id] ?? summary.canonicalResponse
+                    Log.debug(
+                        "Calendar \(account.name) event \(summary.event_id) list=\(summary.event_response ?? "nil") detail=\(responsesByEventId[summary.event_id] ?? "n/a") → \(canonical)"
+                    )
+                    let attendee = EveCalendarAttendee(
+                        characterId: account.id,
+                        characterName: account.name,
+                        response: canonical
+                    )
+                    if var existing = byEventId[summary.event_id] {
+                        if let idx = existing.attendees.firstIndex(where: { $0.characterId == attendee.characterId }) {
+                            existing.attendees[idx].response = attendee.response
+                        } else {
+                            existing.attendees.append(attendee)
+                            existing.attendees.sort {
+                                $0.characterName.localizedCaseInsensitiveCompare($1.characterName) == .orderedAscending
+                            }
+                        }
+                        byEventId[summary.event_id] = existing
+                    } else {
+                        let macId = Self.resolveMacCalendarID(
+                            eventId: summary.event_id,
+                            characterId: account.id,
+                            map: map
+                        )
+                        byEventId[summary.event_id] = EveCalendarListItem(
+                            eventId: summary.event_id,
+                            title: summary.title ?? "Event \(summary.event_id)",
+                            eventDate: date,
+                            importance: summary.importance ?? 0,
+                            attendees: [attendee],
+                            macCalendarEventID: macId
+                        )
+                    }
+                }
+            } catch {
+                Log.error("Failed to load calendar for \(account.name): \(error)")
+                if case EveOAuth2Error.invalidGrant = error {
+                    reauthNeeded.append(account.name)
+                } else {
+                    failures.append(account.name)
+                }
+            }
+        }
+
+        events = byEventId.values.sorted { $0.eventDate < $1.eventDate }
+        if !reauthNeeded.isEmpty {
+            errorMessage = String(localized: .eveSessionExpiredFor(reauthNeeded.joined(separator: ", ")))
+        } else if events.isEmpty, !failures.isEmpty {
+            errorMessage = String(localized: .failedToLoadEveCalendarFor(failures.joined(separator: ", ")))
+        } else if !failures.isEmpty {
+            errorMessage = nil
+            Log.warning("Partial calendar load failures: \(failures.joined(separator: ", "))")
+        } else {
+            errorMessage = nil
         }
     }
 
-    /// Fetches event detail from ESI, creates a macOS calendar event, and remembers the mapping.
-    func addToMacCalendar(item: EveCalendarListItem, characterID: Int, accessToken: String) async throws {
-        let detailRequest = CharacterCalendarDetailRequest(
-            characterId: characterID,
-            eventId: item.eventId,
-            accessToken: accessToken
+    private static func resolveMacCalendarID(
+        eventId: Int,
+        characterId: Int,
+        map: [String: String]
+    ) -> String? {
+        if let id = map[String(eventId)] { return id }
+        // Legacy per-character keys from before deduplication.
+        return map["\(characterId)-\(eventId)"]
+    }
+
+    /// Resolves per-event responses via the detail route (better for corp invites).
+    private func fetchDetailResponses(
+        for summaries: [EveCalendarEventSummary],
+        characterId: Int,
+        accountStore: CharacterAccountStore
+    ) async -> [Int: String] {
+        let upcoming = summaries.filter { summary in
+            guard let date = summary.eventDate else { return false }
+            return date >= Date()
+        }
+        guard !upcoming.isEmpty else { return [:] }
+
+        let token: String
+        do {
+            token = try await withValidAccessToken(characterId: characterId, accountStore: accountStore) { $0 }
+        } catch {
+            Log.warning("No token to enrich calendar responses for \(characterId): \(error)")
+            return [:]
+        }
+
+        return await withTaskGroup(of: (Int, String)?.self, returning: [Int: String].self) { group in
+            for summary in upcoming {
+                group.addTask {
+                    do {
+                        let detail = try await Self.esiClient.send(
+                            CharacterCalendarDetailRequest(
+                                characterId: characterId,
+                                eventId: summary.event_id,
+                                accessToken: token
+                            )
+                        )
+                        return (summary.event_id, detail.canonicalResponse)
+                    } catch {
+                        Log.warning(
+                            "Detail response fetch failed for event \(summary.event_id) char \(characterId): \(error)"
+                        )
+                        return nil
+                    }
+                }
+            }
+            var results: [Int: String] = [:]
+            for await item in group {
+                if let item {
+                    results[item.0] = item.1
+                }
+            }
+            return results
+        }
+    }
+
+    private func fetchSummaries(
+        characterId: Int,
+        accountStore: CharacterAccountStore
+    ) async throws -> [EveCalendarEventSummary] {
+        guard let accessToken = accountStore.accessToken(for: characterId) else {
+            throw NSError(
+                domain: "EveCalendarViewModel",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Missing access token"]
+            )
+        }
+        let request = CharacterCalendarListRequest(
+            characterId: characterId,
+            accessToken: accessToken,
+            fromEvent: nil
         )
-        let detail = try await Self.esiClient.send(detailRequest)
+        do {
+            return try await Self.esiClient.send(request)
+        } catch {
+            guard Self.isUnauthorized(error) else { throw error }
+            let newToken = try await accountStore.refreshAccessToken(for: characterId)
+            let retry = CharacterCalendarListRequest(
+                characterId: characterId,
+                accessToken: newToken,
+                fromEvent: nil
+            )
+            return try await Self.esiClient.send(retry)
+        }
+    }
+
+    private static func isUnauthorized(_ error: Error) -> Bool {
+        if case EazyRestError.serverError(let code) = error {
+            return code == 401
+        }
+        if case CharacterCalendarRespondError.serverError(let code) = error {
+            return code == 401
+        }
+        return false
+    }
+
+    /// Runs an ESI call; on 401 refreshes that character's token once and retries.
+    private func withValidAccessToken<T>(
+        characterId: Int,
+        accountStore: CharacterAccountStore,
+        operation: (String) async throws -> T
+    ) async throws -> T {
+        guard let token = accountStore.accessToken(for: characterId) else {
+            throw NSError(
+                domain: "EveCalendarViewModel",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Missing access token"]
+            )
+        }
+        do {
+            return try await operation(token)
+        } catch {
+            guard Self.isUnauthorized(error) else { throw error }
+            Log.info("Access token expired for \(characterId); refreshing and retrying")
+            let newToken = try await accountStore.refreshAccessToken(for: characterId)
+            return try await operation(newToken)
+        }
+    }
+
+    func addToMacCalendar(
+        item: EveCalendarListItem,
+        characterId: Int,
+        accountStore: CharacterAccountStore
+    ) async throws {
+        let detail = try await withValidAccessToken(characterId: characterId, accountStore: accountStore) { token in
+            try await Self.esiClient.send(
+                CharacterCalendarDetailRequest(
+                    characterId: characterId,
+                    eventId: item.eventId,
+                    accessToken: token
+                )
+            )
+        }
         guard let start = detail.startDate, let end = detail.endDate else {
             throw CalendarError.noDefaultCalendar
         }
 
         try await CalendarStore.shared.ensureFullAccess()
-        let notes = Self.notes(from: detail)
+        let notes = Self.notes(from: detail, characterNames: item.characterNamesLabel)
         let identifier = try CalendarStore.shared.addEvent(
             title: detail.title,
             start: start,
@@ -98,10 +386,13 @@ final class EveCalendarViewModel: ObservableObject {
         )
 
         var map = eventKitMap
-        map[String(item.eventId)] = identifier
+        map[item.eventKitMapKey] = identifier
+        for attendee in item.attendees {
+            map.removeValue(forKey: "\(attendee.characterId)-\(item.eventId)")
+        }
         eventKitMap = map
 
-        if let index = events.firstIndex(where: { $0.eventId == item.eventId }) {
+        if let index = events.firstIndex(where: { $0.id == item.id }) {
             events[index].macCalendarEventID = identifier
         }
     }
@@ -112,35 +403,137 @@ final class EveCalendarViewModel: ObservableObject {
         try CalendarStore.shared.removeEvent(identifier: identifier)
 
         var map = eventKitMap
-        map.removeValue(forKey: String(item.eventId))
+        map.removeValue(forKey: item.eventKitMapKey)
+        for attendee in item.attendees {
+            map.removeValue(forKey: "\(attendee.characterId)-\(item.eventId)")
+        }
         eventKitMap = map
 
-        if let index = events.firstIndex(where: { $0.eventId == item.eventId }) {
+        if let index = events.firstIndex(where: { $0.id == item.id }) {
             events[index].macCalendarEventID = nil
         }
     }
 
-    /// Sets the character's RSVP on an EVE calendar invitation.
     func respond(
         to item: EveCalendarListItem,
+        asCharacter characterId: Int,
         with response: EveCalendarInvitationResponse,
-        characterID: Int,
-        accessToken: String
+        accountStore: CharacterAccountStore
     ) async throws {
-        try await CharacterCalendarRespondClient.respond(
-            characterId: characterID,
-            eventId: item.eventId,
-            accessToken: accessToken,
-            response: response
-        )
-        if let index = events.firstIndex(where: { $0.eventId == item.eventId }) {
-            events[index].response = response.rawValue
+        let characterName = item.attendees.first(where: { $0.characterId == characterId })?.characterName
+            ?? String(characterId)
+        Log.info("Responding \(response.rawValue) to event \(item.eventId) as \(characterName) (\(characterId))")
+
+        try await withValidAccessToken(characterId: characterId, accountStore: accountStore) { token in
+            try await CharacterCalendarRespondClient.respond(
+                characterId: characterId,
+                eventId: item.eventId,
+                accessToken: token,
+                response: response
+            )
         }
-        Log.info("Responded \(response.rawValue) to EVE calendar event \(item.eventId)")
+
+        // Optimistic UI — corp/alliance event detail is often cached stale and would
+        // otherwise clobber Accept back to Declined within ~1s.
+        applyResponse(response.rawValue, eventId: item.eventId, characterId: characterId)
+
+        let confirmed = await confirmResponse(
+            eventId: item.eventId,
+            characterId: characterId,
+            expected: response.rawValue,
+            accountStore: accountStore
+        )
+        if let confirmed {
+            applyResponse(confirmed, eventId: item.eventId, characterId: characterId)
+            if confirmed != response.rawValue {
+                Log.error(
+                    "ESI still reports \(confirmed) after PUT \(response.rawValue) for event \(item.eventId) character \(characterId)"
+                )
+                throw CharacterCalendarRespondError.responseNotApplied(
+                    expected: response.rawValue,
+                    actual: confirmed
+                )
+            }
+        } else {
+            Log.warning(
+                "Could not confirm calendar response for event \(item.eventId); keeping \(response.rawValue)"
+            )
+        }
     }
 
-    private static func notes(from detail: EveCalendarEventDetail) -> String {
+    /// Polls detail + attendees until ESI reflects the PUT (corp events are slow/cached).
+    /// Returns nil if confirmation could not be read (keep optimistic value).
+    private func confirmResponse(
+        eventId: Int,
+        characterId: Int,
+        expected: String,
+        accountStore: CharacterAccountStore
+    ) async -> String? {
+        var lastSeen: String?
+        for attempt in 1...6 {
+            let delayNanoseconds = UInt64(attempt) * 700_000_000 // 0.7s, 1.4s, … ~16s total
+            try? await Task.sleep(nanoseconds: delayNanoseconds)
+
+            do {
+                let fromDetail = try await withValidAccessToken(
+                    characterId: characterId,
+                    accountStore: accountStore
+                ) { token in
+                    try await Self.esiClient.send(
+                        CharacterCalendarDetailRequest(
+                            characterId: characterId,
+                            eventId: eventId,
+                            accessToken: token
+                        )
+                    ).canonicalResponse
+                }
+                lastSeen = fromDetail
+                Log.info(
+                    "Confirm detail attempt \(attempt) event \(eventId) char \(characterId): \(fromDetail) (wanted \(expected))"
+                )
+                if fromDetail == expected { return fromDetail }
+
+                // Attendees list is authoritative per character for corp/alliance invites.
+                let attendees = try await withValidAccessToken(
+                    characterId: characterId,
+                    accountStore: accountStore
+                ) { token in
+                    try await Self.esiClient.send(
+                        CharacterCalendarAttendeesRequest(
+                            characterId: characterId,
+                            eventId: eventId,
+                            accessToken: token
+                        )
+                    )
+                }
+                if let mine = attendees.first(where: { $0.character_id == characterId }) {
+                    let fromAttendee = mine.canonicalResponse
+                    lastSeen = fromAttendee
+                    Log.info(
+                        "Confirm attendees attempt \(attempt) event \(eventId) char \(characterId): \(fromAttendee) (wanted \(expected))"
+                    )
+                    if fromAttendee == expected { return fromAttendee }
+                }
+            } catch {
+                Log.warning("Confirm attempt \(attempt) failed for event \(eventId): \(error)")
+            }
+        }
+        return lastSeen
+    }
+
+    private func applyResponse(_ response: String, eventId: Int, characterId: Int) {
+        let canonical = EveCalendarResponseNormalization.canonical(response)
+        guard let index = events.firstIndex(where: { $0.eventId == eventId }),
+              let attendeeIndex = events[index].attendees.firstIndex(where: { $0.characterId == characterId })
+        else { return }
+        var updated = events[index]
+        updated.attendees[attendeeIndex].response = canonical
+        events[index] = updated
+    }
+
+    private static func notes(from detail: EveCalendarEventDetail, characterNames: String) -> String {
         var parts: [String] = []
+        parts.append("Characters: \(characterNames)")
         parts.append("Owner: \(detail.owner_name) (\(detail.owner_type))")
         let cleaned = stripHTML(detail.text).trimmingCharacters(in: .whitespacesAndNewlines)
         if !cleaned.isEmpty {

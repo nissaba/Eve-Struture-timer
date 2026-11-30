@@ -11,12 +11,30 @@ import AuthenticationServices
 import CryptoKit
 
 /// Error types for Eve OAuth2 client
-enum EveOAuth2Error: Error {
+enum EveOAuth2Error: Error, LocalizedError {
     case invalidCallbackURL
     case missingAuthorizationCode
     case tokenExchangeFailed
+    case invalidGrant
     case authenticationFailed(Error)
     case stateMismatch
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidCallbackURL:
+            "Invalid OAuth callback URL."
+        case .missingAuthorizationCode:
+            "Missing authorization code."
+        case .tokenExchangeFailed:
+            "Token exchange failed."
+        case .invalidGrant:
+            "Session expired. Remove this character and add it again from the Eve ESI menu."
+        case .authenticationFailed(let error):
+            error.localizedDescription
+        case .stateMismatch:
+            "OAuth state mismatch."
+        }
+    }
 }
 
 /// Eve Online OAuth2 client for macOS (SwiftUI), using the updated v2 endpoints (2025)
@@ -109,8 +127,6 @@ final class EveOAuth2Client: NSObject {
 
     /// Exchanges authorization code for an access token and refresh token
     func exchangeCodeForToken(code: String, completion: @escaping (Result<(accessToken: String, refreshToken: String?), Error>) -> Void) {
-        var request = URLRequest(url: URL(string: Self.tokenURL)!)
-        request.httpMethod = "POST"
         var params = [
             "grant_type": "authorization_code",
             "code": code,
@@ -120,56 +136,76 @@ final class EveOAuth2Client: NSObject {
         if let codeVerifier = self.codeVerifier {
             params["code_verifier"] = codeVerifier
         }
-        request.httpBody = params.map { "\($0.key)=\($0.value)" }.joined(separator: "&").data(using: .utf8)
-        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.setValue(ApiInfo.userAgent, forHTTPHeaderField: "User-Agent")
-        let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
-            // Clear codeVerifier after exchange for security
+        postTokenRequest(params: params) { [weak self] result in
             self?.codeVerifier = nil
-            
-            if let error = error {
-                completion(.failure(EveOAuth2Error.authenticationFailed(error)))
-                return
-            }
-            guard let data = data,
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let accessToken = json["access_token"] as? String else {
-                completion(.failure(EveOAuth2Error.tokenExchangeFailed))
-                return
-            }
-            let refreshToken = json["refresh_token"] as? String
-            completion(.success((accessToken, refreshToken)))
+            completion(result)
         }
-        task.resume()
     }
     
     /// Refreshes the access token using a refresh token
     func refreshAccessToken(refreshToken: String, completion: @escaping (Result<(accessToken: String, refreshToken: String?), Error>) -> Void) {
-        var request = URLRequest(url: URL(string: Self.tokenURL)!)
-        request.httpMethod = "POST"
         let params = [
             "grant_type": "refresh_token",
             "refresh_token": refreshToken,
             "client_id": Self.clientID
         ]
-        request.httpBody = params.map { "\($0.key)=\($0.value)" }.joined(separator: "&").data(using: .utf8)
+        postTokenRequest(params: params, completion: completion)
+    }
+
+    /// POSTs to the token endpoint with properly form-urlencoded parameters.
+    /// EVE refresh tokens contain `+` `/` `=` and must be percent-encoded or refresh fails.
+    private func postTokenRequest(
+        params: [String: String],
+        completion: @escaping (Result<(accessToken: String, refreshToken: String?), Error>) -> Void
+    ) {
+        var request = URLRequest(url: URL(string: Self.tokenURL)!)
+        request.httpMethod = "POST"
+        request.httpBody = Self.formURLEncodedBody(params)
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.setValue(ApiInfo.userAgent, forHTTPHeaderField: "User-Agent")
+
         let task = URLSession.shared.dataTask(with: request) { data, response, error in
             if let error = error {
                 completion(.failure(EveOAuth2Error.authenticationFailed(error)))
                 return
             }
-            guard let data = data,
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let accessToken = json["access_token"] as? String else {
+            guard let data = data else {
                 completion(.failure(EveOAuth2Error.tokenExchangeFailed))
                 return
             }
-            let newRefreshToken = json["refresh_token"] as? String
-            completion(.success((accessToken, newRefreshToken)))
+            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                let raw = String(data: data, encoding: .utf8) ?? "<non-utf8>"
+                Log.error("SSO token response was not JSON: \(raw)")
+                completion(.failure(EveOAuth2Error.tokenExchangeFailed))
+                return
+            }
+            if let accessToken = json["access_token"] as? String {
+                let refreshToken = json["refresh_token"] as? String
+                completion(.success((accessToken, refreshToken)))
+                return
+            }
+            let ssoError = json["error"] as? String
+            let description = json["error_description"] as? String
+            Log.error("SSO token error: \(ssoError ?? "unknown") — \(description ?? "")")
+            if ssoError == "invalid_grant" {
+                completion(.failure(EveOAuth2Error.invalidGrant))
+            } else {
+                completion(.failure(EveOAuth2Error.tokenExchangeFailed))
+            }
         }
         task.resume()
+    }
+
+    private static func formURLEncodedBody(_ params: [String: String]) -> Data {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+        let body = params
+            .map { key, value in
+                let encodedKey = key.addingPercentEncoding(withAllowedCharacters: allowed) ?? key
+                let encodedValue = value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
+                return "\(encodedKey)=\(encodedValue)"
+            }
+            .joined(separator: "&")
+        return Data(body.utf8)
     }
 }
 

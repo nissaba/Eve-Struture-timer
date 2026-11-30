@@ -5,27 +5,39 @@
 
 import SwiftUI
 
-/// Glass row for an EVE character calendar event (inspired by structure timer rows).
+/// EVE calendar event cell — hierarchy: title → attendees/RSVP → schedule + calendar action.
 struct EveCalendarEventRow: View {
     let item: EveCalendarListItem
     let isSelected: Bool
     var onSelect: () -> Void
     var onToggleMacCalendar: () async throws -> Void
-    var onRespond: (EveCalendarInvitationResponse) async throws -> Void
+    var onRespond: (Int, EveCalendarInvitationResponse) async throws -> Void
 
-    @State private var isBusy = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isCalendarBusy = false
     @State private var alertMessage = ""
     @State private var showAlert = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             headerView
-            detailsView
+            if !item.attendees.isEmpty {
+                attendeesView
+            }
+            footerView
         }
-        .padding(16)
-        .glassEffect(rowGlass, in: .rect(cornerRadius: 18))
-        .animation(.spring(duration: 0.25), value: isSelected)
-        .animation(.easeInOut(duration: 0.2), value: item.response)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .opacity(item.isPast ? 0.72 : 1)
+        .glassEffect(rowGlass, in: .rect(cornerRadius: 16))
+        .accessibleAnimation(.spring(duration: 0.28), value: isSelected, reduceMotion: reduceMotion)
+        .accessibleAnimation(.easeInOut(duration: 0.2), value: item.attendees, reduceMotion: reduceMotion)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(.accessibilityEveEventRow(item.title)))
+        .accessibilityValue(accessibilityValueText)
+        .accessibilityHint(Text(.accessibilityEveEventHint))
+        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+        .accessibilityAction(named: Text(.accessibilitySelected), onSelect)
         .alert(alertMessage, isPresented: $showAlert) {
             Button(.ok, role: .cancel) {}
         }
@@ -39,87 +51,107 @@ struct EveCalendarEventRow: View {
         }
     }
 
+    private var accessibilityValueText: Text {
+        var parts: [String] = []
+        parts.append(String(localized: .due(localTimeString)))
+        parts.append(String(localized: .utc(utcTimeString)))
+        if item.importance > 0 { parts.append(String(localized: .accessibilityImportantEvent)) }
+        if item.isPast { parts.append(String(localized: .accessibilityPastDue)) }
+        parts.append(
+            item.isInMacCalendar
+                ? String(localized: .accessibilityInMacCalendar)
+                : String(localized: .accessibilityNotInMacCalendar)
+        )
+        parts.append(item.characterNamesLabel)
+        if isSelected { parts.append(String(localized: .accessibilitySelected)) }
+        return Text(parts.joined(separator: ", "))
+    }
+
     private var headerView: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(item.title)
-                .font(.headline)
-                .fontWeight(.bold)
+                .font(.headline.weight(.semibold))
                 .strikethrough(item.isPast)
                 .lineLimit(2)
-            Spacer(minLength: 8)
-            Text(responseLabel)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundStyle(responseColor)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            if item.importance > 0 {
+                Label {
+                    Text(.importantEvent)
+                } icon: {
+                    Image(systemName: "exclamationmark.circle.fill")
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.orange)
+                .labelStyle(.titleAndIcon)
+                .fixedSize()
+            }
         }
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
+        .accessibilityHidden(true)
     }
 
-    private var detailsView: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
+    private var attendeesView: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(item.attendees) { attendee in
+                EveCalendarAttendeeRow(
+                    attendee: attendee,
+                    isEnabled: !item.isPast,
+                    onRespond: onRespond
+                )
+            }
+        }
+    }
+
+    private var footerView: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(.due(localTimeString))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Text(.utc(utcTimeString))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
-                if item.importance > 0 {
-                    Text(.importantEvent)
-                        .font(.caption2)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.orange)
-                }
+                    .foregroundStyle(.tertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture(perform: onSelect)
-
-            Menu {
-                Button {
-                    runAction { try await onRespond(.accepted) }
-                } label: {
-                    Label(.calendarResponseAccepted, systemImage: "checkmark.circle")
-                }
-                Button {
-                    runAction { try await onRespond(.tentative) }
-                } label: {
-                    Label(.calendarResponseTentative, systemImage: "questionmark.circle")
-                }
-                Button {
-                    runAction { try await onRespond(.declined) }
-                } label: {
-                    Label(.calendarResponseDeclined, systemImage: "xmark.circle")
-                }
-            } label: {
-                Image(systemName: "envelope.open")
-            }
-            .buttonStyle(.glass)
-            .disabled(isBusy || item.isPast)
-            .help(String(localized: .respondToInvitation))
+            .accessibilityHidden(true)
 
             Button {
-                runAction { try await onToggleMacCalendar() }
+                runCalendarAction { try await onToggleMacCalendar() }
             } label: {
-                if isBusy {
-                    ProgressView()
-                        .controlSize(.small)
-                } else {
-                    Image(systemName: item.isInMacCalendar ? "calendar.badge.minus" : "calendar.badge.plus")
+                Group {
+                    if isCalendarBusy {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else {
+                        Image(systemName: item.isInMacCalendar ? "calendar.badge.minus" : "calendar.badge.plus")
+                            .font(.body.weight(.medium))
+                    }
                 }
+                .frame(width: 28, height: 28)
             }
             .buttonStyle(.glass)
-            .disabled(isBusy)
+            .controlSize(.small)
+            .disabled(isCalendarBusy)
             .help(String(localized: item.isInMacCalendar ? .removeFromCalendar : .addToCalendar))
+            .accessibilityLabel(
+                Text(
+                    item.isInMacCalendar
+                        ? .accessibilityRemoveFromCalendar(item.title)
+                        : .accessibilityAddToCalendar(item.title)
+                )
+            )
         }
     }
 
-    private func runAction(_ action: @escaping () async throws -> Void) {
-        guard !isBusy else { return }
-        isBusy = true
+    private func runCalendarAction(_ action: @escaping () async throws -> Void) {
+        guard !isCalendarBusy else { return }
+        isCalendarBusy = true
         Task { @MainActor in
-            defer { isBusy = false }
+            defer { isCalendarBusy = false }
             do {
                 try await action()
             } catch let error as CalendarError {
@@ -144,23 +176,5 @@ struct EveCalendarEventRow: View {
         formatter.timeZone = TimeZone(abbreviation: "UTC")
         formatter.dateFormat = "dd/MM/yyyy HH:mm"
         return formatter.string(from: item.eventDate)
-    }
-
-    private var responseLabel: String {
-        switch item.response {
-        case "accepted": String(localized: .calendarResponseAccepted)
-        case "declined": String(localized: .calendarResponseDeclined)
-        case "tentative": String(localized: .calendarResponseTentative)
-        default: String(localized: .calendarResponseNotResponded)
-        }
-    }
-
-    private var responseColor: Color {
-        switch item.response {
-        case "accepted": .green
-        case "declined": .red
-        case "tentative": .orange
-        default: .secondary
-        }
     }
 }

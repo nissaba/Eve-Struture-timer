@@ -24,6 +24,7 @@ struct DeleteEventButton: View {
             Label(.deleteEvent, systemImage: "trash")
         }
         .disabled(selectedEvent?.wrappedValue == nil)
+        .accessibilityLabel(Text(.accessibilityDeleteTimer))
     }
 }
 

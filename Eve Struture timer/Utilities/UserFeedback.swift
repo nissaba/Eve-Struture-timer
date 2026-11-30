@@ -55,6 +55,11 @@ final class UserFeedback: ObservableObject {
         withAnimation(.spring(duration: 0.35)) {
             self.banner = banner
         }
+        var announcement = String(localized: banner.title)
+        if let detail = banner.detail, !detail.isEmpty {
+            announcement += ". \(detail)"
+        }
+        AccessibilitySupport.announce(announcement)
         dismissTask = Task {
             try? await Task.sleep(for: .seconds(2.4))
             guard !Task.isCancelled else { return }
@@ -78,6 +83,7 @@ struct FeedbackBannerOverlay: View {
                     Image(systemName: banner.systemImage)
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.primary)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(banner.title)
                             .font(.headline)
@@ -94,6 +100,15 @@ struct FeedbackBannerOverlay: View {
                 .frame(maxWidth: 320)
                 .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 14))
                 .padding(.top, 10)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isStaticText)
+                .accessibilityLabel(Text(.accessibilityFeedbackBanner))
+                .accessibilityValue(
+                    Text(
+                        banner.detail.map { "\(String(localized: banner.title)). \($0)" }
+                            ?? String(localized: banner.title)
+                    )
+                )
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
             Spacer()

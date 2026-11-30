@@ -10,38 +10,41 @@ import SwiftData
 
 @Model
 public final class CharacterData {
-    
+
     /// The character's unique EVE Online ID (primary key).
     @Attribute(.unique)
     public var id: Int
-    
+
     /// The character's name.
-    @Attribute
     public var name: String
-    
+
     /// The character's corporation ID in EVE Online (optional).
-    @Attribute
     public var corporationID: Int?
-    
+
     /// The character's corporation name (optional).
-    @Attribute
     public var corporationName: String?
-    
+
     /// The character's alliance ID in EVE Online (optional).
-    @Attribute
     public var allianceID: Int?
-    
+
     /// The character's alliance name (optional).
-    @Attribute
     public var allianceName: String?
-    
+
     /// The URL to the character's portrait (optional).
-    @Attribute
     public var portraitURL: URL?
-    
+
+    /// When this account was added to the app.
+    public var addedAt: Date
+
+    /// Whether this character's EVE calendar events appear in the Calendar tab.
+    public var isCalendarVisible: Bool
+
+    /// Cached Station Manager / Director capability for structure features.
+    public var hasStructureAccess: Bool
+
     @Relationship(deleteRule: .cascade, inverse: \ReinforcementTimeEvent.character)
     public var reinforcementTimeEvents: [ReinforcementTimeEvent] = []
-    
+
     public init(
         id: Int,
         name: String,
@@ -49,7 +52,10 @@ public final class CharacterData {
         corporationName: String? = nil,
         allianceID: Int? = nil,
         allianceName: String? = nil,
-        portraitURL: URL? = nil
+        portraitURL: URL? = nil,
+        addedAt: Date = Date(),
+        isCalendarVisible: Bool = true,
+        hasStructureAccess: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -58,5 +64,16 @@ public final class CharacterData {
         self.allianceID = allianceID
         self.allianceName = allianceName
         self.portraitURL = portraitURL
+        self.addedAt = addedAt
+        self.isCalendarVisible = isCalendarVisible
+        self.hasStructureAccess = hasStructureAccess
     }
+}
+
+/// UI-safe snapshot of a connected EVE character.
+struct CharacterAccountSnapshot: Identifiable, Hashable {
+    let id: Int
+    let name: String
+    let isCalendarVisible: Bool
+    let hasStructureAccess: Bool
 }

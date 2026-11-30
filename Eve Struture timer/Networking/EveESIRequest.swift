@@ -27,7 +27,8 @@ extension EveESIRequest {
             "User-Agent": ApiInfo.userAgent,
             "Authorization": "Bearer \(accessToken)",
             "Accept": "application/json",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Compatibility-Date": ApiInfo.esiCompatibilityDate
         ]
         if let extra = additionalHeaders {
             base.merge(extra) { _, new in new }

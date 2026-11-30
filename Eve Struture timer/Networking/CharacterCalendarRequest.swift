@@ -6,6 +6,30 @@
 import Foundation
 import EazyRestClient
 
+// MARK: - Response normalization
+
+/// Maps ESI calendar response strings (legacy + current) to canonical lowercase values.
+enum EveCalendarResponseNormalization {
+    static func canonical(_ raw: String?) -> String {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+            return "not_responded"
+        }
+        switch raw.lowercased() {
+        case "accepted", "accept":
+            return "accepted"
+        case "declined", "decline", "rejected":
+            return "declined"
+        case "tentative":
+            return "tentative"
+        case "not_responded", "undecided", "none", "no_response", "not responded":
+            return "not_responded"
+        default:
+            Log.warning("Unknown ESI calendar response '\(raw)'; treating as not_responded")
+            return "not_responded"
+        }
+    }
+}
+
 // MARK: - List
 
 struct CharacterCalendarListRequest: EveESIRequest {
@@ -39,6 +63,10 @@ struct EveCalendarEventSummary: Decodable, Identifiable, Hashable {
         guard let event_date else { return nil }
         return ESIDateParsing.parse(event_date)
     }
+
+    var canonicalResponse: String {
+        EveCalendarResponseNormalization.canonical(event_response)
+    }
 }
 
 // MARK: - Detail
@@ -69,6 +97,10 @@ struct EveCalendarEventDetail: Decodable, Hashable {
     let owner_name: String
     let owner_type: String
 
+    var canonicalResponse: String {
+        EveCalendarResponseNormalization.canonical(response)
+    }
+
     var startDate: Date? {
         ESIDateParsing.parse(date)
     }
@@ -97,6 +129,31 @@ enum ESIDateParsing {
     }
 }
 
+// MARK: - Attendees
+
+struct CharacterCalendarAttendeesRequest: EveESIRequest {
+    typealias Response = [EveCalendarAttendeeStatus]
+
+    let characterId: Int
+    let eventId: Int
+    let accessToken: String
+
+    var resourceName: String { "characters/\(characterId)/calendar/\(eventId)/attendees/" }
+
+    var queryItems: [URLQueryItem]? {
+        [URLQueryItem(name: "datasource", value: "tranquility")]
+    }
+}
+
+struct EveCalendarAttendeeStatus: Decodable, Hashable {
+    let character_id: Int?
+    let event_response: String?
+
+    var canonicalResponse: String {
+        EveCalendarResponseNormalization.canonical(event_response)
+    }
+}
+
 // MARK: - Respond (PUT, 204 empty body)
 
 enum EveCalendarInvitationResponse: String, CaseIterable, Hashable {
@@ -108,6 +165,7 @@ enum EveCalendarInvitationResponse: String, CaseIterable, Hashable {
 enum CharacterCalendarRespondError: Error, LocalizedError {
     case invalidURL
     case serverError(statusCode: Int)
+    case responseNotApplied(expected: String, actual: String)
 
     var errorDescription: String? {
         switch self {
@@ -115,6 +173,8 @@ enum CharacterCalendarRespondError: Error, LocalizedError {
             String(localized: .unknownError)
         case .serverError(let statusCode):
             "ESI error (\(statusCode))"
+        case .responseNotApplied(let expected, let actual):
+            "ESI kept response as \(actual) (expected \(expected)). Try again in a few seconds."
         }
     }
 }
@@ -131,10 +191,9 @@ enum CharacterCalendarRespondClient {
         accessToken: String,
         response: EveCalendarInvitationResponse
     ) async throws {
+        // Unversioned host + compatibility date (modern ESI). `/v3/` alone can mis-route.
         var components = URLComponents(
-            url: URL(string: "https://esi.evetech.net/latest/")!
-                .appendingPathComponent("characters/\(characterId)/calendar/\(eventId)/"),
-            resolvingAgainstBaseURL: true
+            string: "https://esi.evetech.net/characters/\(characterId)/calendar/\(eventId)/"
         )
         components?.queryItems = [URLQueryItem(name: "datasource", value: "tranquility")]
         guard let url = components?.url else {
@@ -147,14 +206,20 @@ enum CharacterCalendarRespondClient {
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(Body(response: response.rawValue))
+        request.setValue(ApiInfo.esiCompatibilityDate, forHTTPHeaderField: "X-Compatibility-Date")
+        let body = Body(response: response.rawValue)
+        request.httpBody = try JSONEncoder().encode(body)
+        Log.info("Calendar respond PUT \(url.absoluteString) body=\(response.rawValue)")
 
-        let (_, httpResponse) = try await URLSession.shared.data(for: request)
+        let (data, httpResponse) = try await URLSession.shared.data(for: request)
         guard let http = httpResponse as? HTTPURLResponse else {
             throw CharacterCalendarRespondError.serverError(statusCode: -1)
         }
         guard (200..<300).contains(http.statusCode) else {
+            let errorBody = String(data: data, encoding: .utf8) ?? ""
+            Log.error("Calendar respond failed \(http.statusCode) for character \(characterId) event \(eventId): \(errorBody)")
             throw CharacterCalendarRespondError.serverError(statusCode: http.statusCode)
         }
+        Log.info("Calendar respond OK for character \(characterId) event \(eventId) → \(response.rawValue)")
     }
 }

@@ -7,10 +7,12 @@ import SwiftUI
 
 /// Lists EVE Online character calendar events and syncs them to macOS Calendar.
 struct EveCalendarListView: View {
-    @EnvironmentObject private var authManager: AuthManager
+    @EnvironmentObject private var accountStore: CharacterAccountStore
     @EnvironmentObject private var userFeedback: UserFeedback
     @StateObject private var viewModel = EveCalendarViewModel()
     @State private var selectedEventID: Int?
+    @State private var searchText = ""
+    @State private var reloadTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
@@ -19,110 +21,179 @@ struct EveCalendarListView: View {
                 content
             }
             .navigationTitle(.eveCalendar)
+            .searchable(text: $searchText, prompt: Text(.searchEveCalendar))
             .toolbar {
+                ToolbarItem(placement: .automatic) {
+                    characterFilterMenu
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        Task { await reload() }
+                        scheduleReload()
                     } label: {
                         Label(.refresh, systemImage: "arrow.clockwise")
                     }
-                    .disabled(!isLoggedIn || viewModel.isLoading)
+                    .disabled(!accountStore.hasAnyAccount || viewModel.isLoading)
+                    .accessibilityHint(Text(.accessibilityPullToRefresh))
                 }
             }
-            .task(id: authTokenKey) {
-                await reload()
+            .task(id: accountVisibilityKey) {
+                scheduleReload()
             }
         }
+    }
+
+    private var characterFilterMenu: some View {
+        Menu {
+            if accountStore.accounts.isEmpty {
+                Text(.signInToViewEveCalendar)
+            } else {
+                ForEach(accountStore.accounts) { account in
+                    Toggle(isOn: calendarVisibilityBinding(for: account)) {
+                        Text(account.name)
+                    }
+                }
+            }
+        } label: {
+            Label(.calendarsFilter, systemImage: "line.3.horizontal.decrease.circle")
+        }
+        .disabled(!FeatureFlags.eveOnlineSSO)
     }
 
     @ViewBuilder
     private var content: some View {
         if !FeatureFlags.eveOnlineSSO {
-            emptyState(
-                title: .eveCalendarUnavailable,
-                message: .eveCalendarUnavailableMessage
+            ContentUnavailableView(
+                .eveCalendarUnavailable,
+                systemImage: "calendar.badge.exclamationmark",
+                description: Text(.eveCalendarUnavailableMessage)
             )
-        } else if !isLoggedIn {
-            emptyState(
-                title: .signInToViewEveCalendar,
-                message: .signInToViewEveCalendarMessage
+        } else if !accountStore.hasAnyAccount {
+            ContentUnavailableView(
+                .signInToViewEveCalendar,
+                systemImage: "person.crop.circle.badge.plus",
+                description: Text(.signInToViewEveCalendarMessage)
+            )
+        } else if accountStore.visibleCalendarAccounts.isEmpty {
+            ContentUnavailableView(
+                .noVisibleEveCalendars,
+                systemImage: "line.3.horizontal.decrease.circle",
+                description: Text(.noVisibleEveCalendarsMessage)
             )
         } else if viewModel.isLoading && viewModel.events.isEmpty {
             ProgressView()
                 .controlSize(.large)
         } else if let error = viewModel.errorMessage, viewModel.events.isEmpty {
-            emptyState(title: .error, messageText: error)
-        } else if viewModel.events.isEmpty {
-            emptyState(
-                title: .noEveCalendarEvents,
-                message: .noEveCalendarEventsMessage
-            )
-        } else {
-            ScrollView {
-                GlassEffectContainer(spacing: 12) {
-                    LazyVStack(spacing: 12) {
-                        ForEach(viewModel.events) { item in
-                            EveCalendarEventRow(
-                                item: item,
-                                isSelected: selectedEventID == item.eventId,
-                                onSelect: { selectedEventID = item.eventId },
-                                onToggleMacCalendar: {
-                                    try await toggleMacCalendar(for: item)
-                                },
-                                onRespond: { response in
-                                    try await respond(to: item, with: response)
-                                }
-                            )
-                        }
+            MacPullToRefresh(onRefresh: reloadNow) {
+                ContentUnavailableView {
+                    Label(.error, systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error)
+                } actions: {
+                    Button(.refresh) {
+                        scheduleReload()
                     }
                 }
+                .frame(maxWidth: .infinity, minHeight: 320)
                 .padding()
+            }
+        } else if viewModel.events.isEmpty {
+            MacPullToRefresh(onRefresh: reloadNow) {
+                ContentUnavailableView(
+                    .noEveCalendarEvents,
+                    systemImage: "calendar",
+                    description: Text(.noEveCalendarEventsMessage)
+                )
+                .frame(maxWidth: .infinity, minHeight: 320)
+                .padding()
+            }
+        } else {
+            let sections = viewModel.monthSections(matching: searchText)
+            if sections.isEmpty {
+                MacPullToRefresh(onRefresh: reloadNow) {
+                    ContentUnavailableView(
+                        .noMatchingEveCalendarEvents,
+                        systemImage: "magnifyingglass",
+                        description: Text(.noMatchingEveCalendarEventsMessage)
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 320)
+                    .padding()
+                }
+            } else {
+                MacPullToRefresh(onRefresh: reloadNow) {
+                    GlassEffectContainer(spacing: 12) {
+                        LazyVStack(alignment: .leading, spacing: 12, pinnedViews: [.sectionHeaders]) {
+                            ForEach(sections) { section in
+                                Section {
+                                    ForEach(section.events) { item in
+                                        EveCalendarEventRow(
+                                            item: item,
+                                            isSelected: selectedEventID == item.id,
+                                            onSelect: { selectedEventID = item.id },
+                                            onToggleMacCalendar: {
+                                                try await toggleMacCalendar(for: item)
+                                            },
+                                        onRespond: { characterId, response in
+                                            try await respond(to: item, asCharacter: characterId, with: response)
+                                        }
+                                        )
+                                    }
+                                } header: {
+                                    Text(section.title)
+                                        .font(.headline)
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, 4)
+                                        .padding(.vertical, 6)
+                                        .background(.ultraThinMaterial)
+                                }
+                            }
+                        }
+                    }
+                    .padding()
+                }
             }
         }
     }
 
-    private func emptyState(title: LocalizedStringResource, message: LocalizedStringResource) -> some View {
-        VStack(spacing: 8) {
-            Text(title)
-                .font(.headline)
-            Text(message)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
-        }
+    private var accountVisibilityKey: String {
+        accountStore.accounts
+            .map { "\($0.id):\($0.isCalendarVisible)" }
+            .joined(separator: "|")
     }
 
-    private func emptyState(title: LocalizedStringResource, messageText: String) -> some View {
-        VStack(spacing: 8) {
-            Text(title)
-                .font(.headline)
-            Text(messageText)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
-        }
-    }
-
-    private var isLoggedIn: Bool {
-        authManager.accessToken != nil && authManager.characterID != nil
-    }
-
-    private var authTokenKey: String {
-        "\(authManager.characterID ?? 0)-\(authManager.accessToken ?? "")"
-    }
-
-    private func reload() async {
-        await viewModel.refresh(
-            characterID: authManager.characterID,
-            accessToken: authManager.accessToken
+    private func calendarVisibilityBinding(for account: CharacterAccountSnapshot) -> Binding<Bool> {
+        Binding(
+            get: {
+                accountStore.accounts.first(where: { $0.id == account.id })?.isCalendarVisible
+                    ?? account.isCalendarVisible
+            },
+            set: { accountStore.setCalendarVisible($0, for: account.id) }
         )
     }
 
+    /// Cancels any in-flight reload so adding a character cannot race token refresh.
+    private func scheduleReload() {
+        reloadTask?.cancel()
+        reloadTask = Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            await viewModel.refresh(using: accountStore)
+        }
+    }
+
+    private func reloadNow() async {
+        reloadTask?.cancel()
+        let started = Date()
+        await viewModel.refresh(using: accountStore)
+        let remaining = 0.45 - Date().timeIntervalSince(started)
+        if remaining > 0 {
+            try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+        }
+    }
+
     private func toggleMacCalendar(for item: EveCalendarListItem) async throws {
-        guard let characterID = authManager.characterID,
-              let accessToken = authManager.accessToken else { return }
+        let characterId = item.primaryCharacterId
+        guard accountStore.accessToken(for: characterId) != nil else { return }
 
         if item.isInMacCalendar {
             try await viewModel.removeFromMacCalendar(item: item)
@@ -130,8 +201,8 @@ struct EveCalendarListView: View {
         } else {
             try await viewModel.addToMacCalendar(
                 item: item,
-                characterID: characterID,
-                accessToken: accessToken
+                characterId: characterId,
+                accountStore: accountStore
             )
             userFeedback.showAddedToCalendar(systemName: item.title)
         }
@@ -139,16 +210,14 @@ struct EveCalendarListView: View {
 
     private func respond(
         to item: EveCalendarListItem,
+        asCharacter characterId: Int,
         with response: EveCalendarInvitationResponse
     ) async throws {
-        guard let characterID = authManager.characterID,
-              let accessToken = authManager.accessToken else { return }
-
         try await viewModel.respond(
             to: item,
+            asCharacter: characterId,
             with: response,
-            characterID: characterID,
-            accessToken: accessToken
+            accountStore: accountStore
         )
 
         let title: LocalizedStringResource = switch response {
@@ -156,6 +225,8 @@ struct EveCalendarListView: View {
         case .declined: .invitationDeclined
         case .tentative: .invitationMarkedTentative
         }
-        userFeedback.showInvitationResponse(title, eventTitle: item.title)
+        let name = item.attendees.first(where: { $0.characterId == characterId })?.characterName
+        let detail = name.map { "\($0) — \(item.title)" } ?? item.title
+        userFeedback.showInvitationResponse(title, eventTitle: detail)
     }
 }

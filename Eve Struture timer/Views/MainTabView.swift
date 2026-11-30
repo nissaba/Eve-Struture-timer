@@ -14,11 +14,13 @@ struct MainTabView: View {
                     .tabItem {
                         Label(.timersTab, systemImage: "shield.lefthalf.filled")
                     }
+                    .accessibilityLabel(Text(.timersTab))
 
                 EveCalendarListView()
                     .tabItem {
                         Label(.eveCalendar, systemImage: "calendar")
                     }
+                    .accessibilityLabel(Text(.eveCalendar))
             }
         } else {
             EventList()

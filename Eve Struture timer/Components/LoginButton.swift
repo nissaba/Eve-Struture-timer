@@ -7,39 +7,66 @@
 
 import SwiftUI
 
+/// Eve ESI command-menu content: connected characters, visibility, add/remove.
 struct LoginButton: View {
-    @EnvironmentObject var authManager: AuthManager
+    @EnvironmentObject var accountStore: CharacterAccountStore
 
     var body: some View {
-        VStack {
-            if authManager.accessToken != nil {
-                Button(.logout) {
-                    authManager.logout()
+        if accountStore.hasAnyAccount {
+            ForEach(accountStore.accounts) { account in
+                Menu(account.name) {
+                    Toggle(isOn: calendarVisibilityBinding(for: account)) {
+                        Text(.showInEveCalendar)
+                    }
+                    Divider()
+                    Button(.removeCharacter, role: .destructive) {
+                        accountStore.removeAccount(characterId: account.id)
+                    }
                 }
-            } else {
-                Button(.esiLogin) {
-                    authManager.signIn()
-                }
-                .disabled(authManager.isLoggingIn)
-            }
-
-            if let error = authManager.loginError {
-                Text(.loginFailed(error.localizedDescription))
-                    .foregroundColor(.red)
-            }
-            if let name = authManager.characterName {
-                Text(.loggedInAs(name))
             }
 
             Divider()
 
-            Button(.addEvents) {
-                if authManager.accessToken != nil && !authManager.hasStructureAccess {
-                    authManager.showRoleAlert = true
-                }
-                // TODO: handle add events action when role is valid
+            Button(.addCharacter) {
+                accountStore.addCharacter()
             }
-            .disabled(authManager.accessToken == nil || authManager.isCheckingStructureAccess)
+            .disabled(accountStore.isLoggingIn)
+            .keyboardShortcut("L")
+
+            Button(.removeAllCharacters, role: .destructive) {
+                accountStore.removeAllAccounts()
+            }
+        } else {
+            Button(.addCharacter) {
+                accountStore.addCharacter()
+            }
+            .disabled(accountStore.isLoggingIn)
+            .keyboardShortcut("L")
         }
+
+        if let error = accountStore.loginError {
+            Text(.loginFailed(error.localizedDescription))
+                .foregroundColor(.red)
+        }
+
+        Divider()
+
+        Button(.addEvents) {
+            if accountStore.hasAnyAccount && !accountStore.hasStructureAccess {
+                accountStore.showRoleAlert = true
+            }
+            // TODO: import corporation structure reinforcements when role is valid
+        }
+        .disabled(!accountStore.hasAnyAccount || accountStore.isCheckingStructureAccess)
+    }
+
+    private func calendarVisibilityBinding(for account: CharacterAccountSnapshot) -> Binding<Bool> {
+        Binding(
+            get: {
+                accountStore.accounts.first(where: { $0.id == account.id })?.isCalendarVisible
+                    ?? account.isCalendarVisible
+            },
+            set: { accountStore.setCalendarVisible($0, for: account.id) }
+        )
     }
 }

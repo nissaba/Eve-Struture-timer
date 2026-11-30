@@ -42,6 +42,7 @@ struct ValidationTextField: View {
 
     /// Trigger counter for shake animation.
     @State private var shakeTrigger: Int = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // MARK: - Body
 
@@ -51,6 +52,7 @@ struct ValidationTextField: View {
             if let label, !label.isEmpty {
                 Text(label)
                     .font(.headline)
+                    .accessibilityHidden(true)
             }
 
             // The main input field
@@ -62,21 +64,28 @@ struct ValidationTextField: View {
                 )
                 .modifier(Shake(animatableData: CGFloat(shakeTrigger)))
                 .focused($isFocused)
+                .accessibilityLabel(Text(label?.isEmpty == false ? label! : placeHolder))
+                .accessibilityValue(Text(text.isEmpty ? placeHolder : text))
+                .accessibilityHint(errorMessage.map { Text($0) } ?? Text(""))
                 .onChange(of: errorMessage) { old, new in
-                    if old == nil && new != nil {
+                    if old == nil, let new {
                         isFocused = true
-                        withAnimation(.default) {
-                            shakeTrigger += 1
+                        AccessibilitySupport.announce(new)
+                        if !reduceMotion {
+                            withAnimation(.default) {
+                                shakeTrigger += 1
+                            }
                         }
                     }
                 }
 
-            // Error message display
+            // Error message display (also conveyed via accessibilityHint / announcement)
             if let errorMessage {
                 Text(errorMessage)
                     .font(.caption)
                     .foregroundColor(.red)
                     .padding(.leading, 5)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal)
