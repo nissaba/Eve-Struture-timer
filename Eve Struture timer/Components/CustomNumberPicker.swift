@@ -8,7 +8,7 @@ struct CustomNumberPicker: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            TextField("", text: $input)
+            TextField(.empty, text: $input)
                 .frame(width: width)
                 .multilineTextAlignment(.center)
                 .onChange(of: input) { oldValue, newValue in
@@ -53,7 +53,7 @@ struct CustomNumberPickerWrapper: View {
     var body: some View {
         VStack(spacing: 20) {
             CustomNumberPicker(value: $value, maxValue: 23)
-            Text("Current value: \(value)")
+            Text(.currentValue(value))
         }
         .padding()
     }

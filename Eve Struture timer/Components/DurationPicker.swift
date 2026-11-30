@@ -27,18 +27,18 @@ struct DurationPicker: View {
         VStack{
             HStack(spacing: 30){
                 Text("Days")
-                Text("Hours")
-                Text("Minutes")
+                Text(.hours)
+                Text(.minutes)
             }
             .font(.footnote)
             HStack {
                 Spacer()
                 // Days
                 CustomNumberPicker(value: $days, maxValue: 7)
-                Text(":")
+                Text(.semiCol)
                 // Hours
                 CustomNumberPicker(value: $hours, maxValue: 23)
-                Text(":")
+                Text(.semiCol)
                 // Minutes
                 CustomNumberPicker(value: $minutes, maxValue: 59)
                Spacer()
@@ -101,21 +101,21 @@ struct DurationPickers: View {
                 }
                 .pickerStyle(.automatic)
 
-                Picker("Hours", selection: $duration.hours) {
+                Picker(.hours, selection: $duration.hours) {
                     ForEach(0..<24) { hour in
                         Text("\(hour)").tag(hour)
                     }
                 }
                 .pickerStyle(.automatic)
 
-                Picker("Minutes", selection: $duration.minutes) {
+                Picker(.minutes, selection: $duration.minutes) {
                     ForEach(0..<60) { minute in
                         Text("\(minute)").tag(minute)
                     }
                 }
                 .pickerStyle(.automatic)
             }
-            Text("Selected Duration: \(duration.days)d \(duration.hours)h \(duration.minutes)m")
+            Text(.selectedDurationDHM(duration.days, duration.hours, duration.minutes))
         }
     }
 }

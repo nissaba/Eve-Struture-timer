@@ -23,9 +23,9 @@ enum EveOAuth2Error: Error {
 final class EveOAuth2Client: NSObject {
     private static let clientID = ApiInfo.eveClientID
     private static let callbackURL = ApiInfo.eveCallbackURL
+    /// Scopes for corporation structure reinforcement timers.
+    /// ESI requires Station Manager or Director on the structures route.
     private static let scopes = [
-        "esi-calendar.read_calendar_events.v1",
-        "esi-universe.read_structures.v1",
         "esi-characters.read_corporation_roles.v1",
         "esi-corporations.read_structures.v1"
     ].joined(separator: " ")
@@ -120,6 +120,7 @@ final class EveOAuth2Client: NSObject {
         }
         request.httpBody = params.map { "\($0.key)=\($0.value)" }.joined(separator: "&").data(using: .utf8)
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.setValue(ApiInfo.userAgent, forHTTPHeaderField: "User-Agent")
         let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
             // Clear codeVerifier after exchange for security
             self?.codeVerifier = nil
@@ -151,6 +152,7 @@ final class EveOAuth2Client: NSObject {
         ]
         request.httpBody = params.map { "\($0.key)=\($0.value)" }.joined(separator: "&").data(using: .utf8)
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.setValue(ApiInfo.userAgent, forHTTPHeaderField: "User-Agent")
         let task = URLSession.shared.dataTask(with: request) { data, response, error in
             if let error = error {
                 completion(.failure(EveOAuth2Error.authenticationFailed(error)))

@@ -21,7 +21,7 @@ struct EditEventButton: View {
             Log.debug("edit")
             showSheet?.wrappedValue = true
         } label: {
-            Label("Edit Event", systemImage: "pencil")
+            Label(.editEvent, systemImage: "pencil")
         }
         .keyboardShortcut("E", modifiers: [.command])
         .disabled(selectedEvent?.wrappedValue == nil || showSheet == nil)

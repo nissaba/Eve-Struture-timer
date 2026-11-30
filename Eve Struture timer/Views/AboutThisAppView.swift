@@ -12,14 +12,14 @@ struct AboutThisAppView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .shadow(radius: 4)
 
-            Text("Eve Online Structure Timer")
+            Text(verbatim: "Eve Online Structure Timer")
                 .font(.title)
                 .bold()
 
             Text(Bundle.appVersionAndBuild())
                 .font(.subheadline)
 
-            Text("A macOS app to track and manage Mercenary Den timers for Eve Online.")
+            Text(.trackWhenStructuresLeaveReinforcementAndKeepAReminderInYourCalendar)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
 
@@ -29,7 +29,7 @@ struct AboutThisAppView: View {
 
             HStack {
                 Spacer()
-                Button("Close") {
+                Button(.close) {
                     onClose?()
                 }
                 .keyboardShortcut(.cancelAction)

@@ -32,6 +32,12 @@ class AuthManager: ObservableObject {
     
     /// Whether the character has the Station_Manager or Director role to view structures.
     @Published var hasStructureAccess: Bool = false
+
+    /// True while the corporation role check is in flight. Access is unknown until it finishes.
+    @Published var isCheckingStructureAccess: Bool = false
+    
+    /// Controls the display of the missing-role alert from the main window.
+    @Published var showRoleAlert: Bool = false
     
     /// The last error encountered during login or token refresh operations.
     @Published var loginError: Error? = nil
@@ -49,6 +55,9 @@ class AuthManager: ObservableObject {
         self.refreshToken = KeychainHelper.retrieve(key: Self.keychainRefreshTokenKey)
         if let charIDString = KeychainHelper.retrieve(key: Self.keychainCharacterIDKey), let charID = Int(charIDString) {
             self.characterID = charID
+        }
+        if let token = accessToken, let charID = characterID {
+            checkCorporationRoles(characterID: charID, accessToken: token)
         }
     }
     
@@ -116,6 +125,8 @@ class AuthManager: ObservableObject {
                         Self.KeychainHelper.save(refresh, key: Self.keychainRefreshTokenKey)
                     }
                     self.loginError = nil
+                    self.hasStructureAccess = false
+                    self.isCheckingStructureAccess = true
                     self.fetchCharacterInfo(accessToken: token) { charID, charName in
                         DispatchQueue.main.async {
                             self.characterID = charID
@@ -123,6 +134,8 @@ class AuthManager: ObservableObject {
                             if let charID = charID {
                                 Self.KeychainHelper.save(charID, key: Self.keychainCharacterIDKey)
                                 self.checkCorporationRoles(characterID: charID, accessToken: token)
+                            } else {
+                                self.isCheckingStructureAccess = false
                             }
                         }
                     }
@@ -169,6 +182,8 @@ class AuthManager: ObservableObject {
                         Self.KeychainHelper.save(newRefreshToken, key: Self.keychainRefreshTokenKey)
                     }
                     self.loginError = nil
+                    self.hasStructureAccess = false
+                    self.isCheckingStructureAccess = true
                     self.fetchCharacterInfo(accessToken: newAccessToken) { charID, charName in
                         DispatchQueue.main.async {
                             self.characterID = charID
@@ -176,6 +191,8 @@ class AuthManager: ObservableObject {
                             if let charID = charID {
                                 Self.KeychainHelper.save(charID, key: Self.keychainCharacterIDKey)
                                 self.checkCorporationRoles(characterID: charID, accessToken: newAccessToken)
+                            } else {
+                                self.isCheckingStructureAccess = false
                             }
                         }
                     }
@@ -201,6 +218,7 @@ class AuthManager: ObservableObject {
         characterID = nil
         characterName = nil
         hasStructureAccess = false
+        isCheckingStructureAccess = false
         Self.KeychainHelper.delete(key: Self.keychainTokenKey)
         Self.KeychainHelper.delete(key: Self.keychainRefreshTokenKey)
         Self.KeychainHelper.delete(key: Self.keychainCharacterIDKey)
@@ -225,16 +243,20 @@ class AuthManager: ObservableObject {
     
     private func checkCorporationRoles(characterID: Int, accessToken: String) {
         let request = CorporationRoleRequest(characterId: characterID, accessToken: accessToken)
+        isCheckingStructureAccess = true
         Task {
+            defer { isCheckingStructureAccess = false }
             do {
                 let roleResponse = try await Self.esiClient.send(request)
+                // ESI accepts these roles whether they are corporation-wide or granted at HQ, base, or other.
                 let requiredRoles: Set<String> = ["Station_Manager", "Director"]
-                let hasAccess = !requiredRoles.isDisjoint(with: roleResponse.roles)
+                let grantedRoles = roleResponse.allRoles
+                let hasAccess = !requiredRoles.isDisjoint(with: grantedRoles)
                 self.hasStructureAccess = hasAccess
                 if hasAccess {
-                    Log.info("Character has structure access (roles: \(roleResponse.roles.filter { requiredRoles.contains($0) }))")
+                    Log.info("Character has structure access (roles: \(grantedRoles.intersection(requiredRoles)))")
                 } else {
-                    Log.warning("Character lacks structure access. Roles: \(roleResponse.roles)")
+                    Log.warning("Character lacks structure access. Roles: \(grantedRoles)")
                 }
             } catch {
                 Log.error("Failed to fetch corporation roles: \(error)")
@@ -250,19 +272,12 @@ private struct SSOVerifyResponse: Decodable, Sendable {
     let CharacterName: String
 }
 
-private struct SSOVerifyRequest: EazyRestRequest {
+private struct SSOVerifyRequest: EveESIRequest {
     typealias Response = SSOVerifyResponse
     
     let accessToken: String
     
-    var httpMethod: HTTPMethods { .get }
     var resourceName: String { "oauth/verify" }
-    var headers: [String: String]? {
-        [
-            "Authorization": "Bearer \(accessToken)",
-            "Accept": "application/json"
-        ]
-    }
     var queryItems: [URLQueryItem]? { nil }
 }
 

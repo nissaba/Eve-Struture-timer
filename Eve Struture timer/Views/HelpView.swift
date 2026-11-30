@@ -8,20 +8,20 @@ struct HelpView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Need Help?")
+            Text(.needHelp)
                 .font(.title2.bold())
 
-            Text("If you have questions or encounter a problem, you can:")
+            Text(.ifYouHaveQuestionsOrEncounterAProblemYouCan)
                 .font(.body)
 
             VStack(alignment: .leading, spacing: 8) {
-                Link("Visit the Eve Structure Timer website", destination: appWebsiteURL)
-                Link("Contact support via email", destination: supportEmailURL)
+                Link(.visitTheEveStructureTimerWebsite, destination: appWebsiteURL)
+                Link(.contactSupportViaEmail, destination: supportEmailURL)
             }
 
             HStack {
                 Spacer()
-                Button("Close", action: closeAction)
+                Button(.close, action: closeAction)
                     .keyboardShortcut(.cancelAction)
             }
         }

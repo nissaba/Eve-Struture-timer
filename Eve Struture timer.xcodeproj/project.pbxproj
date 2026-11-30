@@ -27,24 +27,9 @@
 		8CC576602E08743400DA9E61 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		8C3A30FF2E0B319F0049B78D /* Exceptions for "Eve Struture timer" folder in "Eve Struture timerTests" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				DataModelPersistenceProtocol.swift,
-				EventFormViewModel.swift,
-				ReinforcementTimeEvent.swift,
-			);
-			target = 8C3A30C82E0B26C10049B78D /* Eve Struture timerTests */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		8C28A5D22D7BF9B700205F46 /* Eve Struture timer */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				8C3A30FF2E0B319F0049B78D /* Exceptions for "Eve Struture timer" folder in "Eve Struture timerTests" target */,
-			);
 			path = "Eve Struture timer";
 			sourceTree = "<group>";
 		};
@@ -168,6 +153,17 @@
 			knownRegions = (
 				en,
 				Base,
+				fr,
+				"zh-HK",
+				"zh-Hans",
+				ko,
+				ja,
+				de,
+				ru,
+				uk,
+				hu,
+				th,
+				vi,
 			);
 			mainGroup = 8C28A5C72D7BF9B700205F46;
 			minimizedProjectReferenceProxies = 1;
@@ -289,6 +285,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -347,6 +344,7 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
 		};
@@ -384,7 +382,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Eve Structure Timer";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription = "Eve Structure Timer needs calendar access to save timers locally on your device. Your calendar data is never shared or used for any other purpose.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Eve Structure Timer needs full calendar access to add, update, and remove reinforcement timer events from your calendar.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright Pascale Beaulac";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -401,6 +399,7 @@
 				RUNTIME_EXCEPTION_DEBUGGING_TOOL = NO;
 				RUNTIME_EXCEPTION_DISABLE_EXECUTABLE_PAGE_PROTECTION = NO;
 				RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION = NO;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -440,7 +439,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Eve Structure Timer";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription = "Eve Structure Timer needs calendar access to save timers locally on your device. Your calendar data is never shared or used for any other purpose.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Eve Structure Timer needs full calendar access to add, update, and remove reinforcement timer events from your calendar.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright Pascale Beaulac";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -457,6 +456,7 @@
 				RUNTIME_EXCEPTION_DEBUGGING_TOOL = NO;
 				RUNTIME_EXCEPTION_DISABLE_EXECUTABLE_PAGE_PROTECTION = NO;
 				RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION = NO;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};

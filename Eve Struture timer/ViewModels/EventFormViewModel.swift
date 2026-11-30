@@ -132,56 +132,30 @@ final class EventFormViewModel {
         resultText = formatDate(finalDate)
     }
 
+    /// Values collected from the form, ready to write into the list's model context.
+    func makeDraft() -> EventDraft? {
+        guard isAllValid, !location.isEmpty else {
+            if location.isEmpty {
+                resultText = Constants.missingPlanetNumber
+            }
+            return nil
+        }
+
+        return EventDraft(
+            editingID: editingEvent?.persistentModelID,
+            systemName: systemName,
+            location: location,
+            startDate: eventStartDate,
+            timeInterval: duration.timeInterval,
+            isDefence: isDefenseTimer
+        )
+    }
+
     /// Persists the new or updated event based on form state.
     /// Validates necessary inputs before saving.
     func saveEvent() {
-        guard !location.isEmpty else {
-            resultText = Constants.missingPlanetNumber
-            return
-        }
-
-        if let event = editingEvent {
-           
-            updateEvent(event)
-        } else if let existingEvent = fetchEvent(systemName: systemName, location: location) {
-            updateEvent(existingEvent)
-        } else {
-            createNewEvent(systemName: systemName,
-                           location: location,
-                           date: eventStartDate,
-                           timeToAdd: duration,
-                           isDefence: isDefenseTimer)
-        }
-    }
-
-    // MARK: - Internal Logic
-
-    /// Updates an existing event with new values.
-    private func updateEvent(_ event: ReinforcementTimeEvent) {
-        context.updateEvent(event,
-                            newSystemName: systemName,
-                            location: location,
-                            newCreatedDate: eventStartDate,
-                            timeRemaining: duration.timeInterval,
-                            newIsDefence: isDefenseTimer)
-    }
-
-    /// Creates a new event with specified parameters.
-    private func createNewEvent(systemName: String, location: String?, date: Date, timeToAdd: Duration, isDefence: Bool) {
-        context.addEvent(systemName: systemName,
-                         location: location,
-                         createdDate: date,
-                         timeInterval: duration.timeInterval,
-                         isDefence: isDefence)
-    }
-
-    /// Fetches an existing event matching the given system name and planet.
-    private func fetchEvent(systemName: String, location: String?) -> ReinforcementTimeEvent? {
-        let predicate = #Predicate<ReinforcementTimeEvent> { event in
-            event.systemName == systemName && event.locationInfo == location
-        }
-        let fetchDescriptor = FetchDescriptor<ReinforcementTimeEvent>(predicate: predicate)
-        return try? context.fetch(fetchDescriptor).first
+        guard let draft = makeDraft() else { return }
+        context.saveDraft(draft)
     }
 
     /// Formats a Date object into a string using the specified date format and UTC timezone.
@@ -234,6 +208,53 @@ private extension EventFormViewModel {
         static let badDate = "Bad date"
         // Error message when planet number is missing.
         static let missingPlanetNumber = "Structure location missing"
+    }
+}
+
+/// A snapshot of the form used to insert or update an event on the main window's model context.
+struct EventDraft {
+    var editingID: PersistentIdentifier?
+    var systemName: String
+    var location: String
+    var startDate: Date
+    var timeInterval: TimeInterval
+    var isDefence: Bool
+}
+
+extension ModelContext {
+    /// Inserts or updates a reinforcement event, then saves the context the main list is observing.
+    func saveDraft(_ draft: EventDraft) {
+        if let editingID = draft.editingID,
+           let event: ReinforcementTimeEvent = registeredModel(for: editingID) {
+            updateDraft(event, with: draft)
+            return
+        }
+
+        if let existing = fetchEvents().first(where: {
+            $0.systemName == draft.systemName && $0.locationInfo == draft.location
+        }) {
+            updateDraft(existing, with: draft)
+            return
+        }
+
+        addEvent(
+            systemName: draft.systemName,
+            location: draft.location,
+            createdDate: draft.startDate,
+            timeInterval: draft.timeInterval,
+            isDefence: draft.isDefence
+        )
+    }
+
+    private func updateDraft(_ event: ReinforcementTimeEvent, with draft: EventDraft) {
+        updateEvent(
+            event,
+            newSystemName: draft.systemName,
+            location: draft.location,
+            newCreatedDate: draft.startDate,
+            timeRemaining: draft.timeInterval,
+            newIsDefence: draft.isDefence
+        )
     }
 }
 

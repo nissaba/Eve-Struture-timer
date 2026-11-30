@@ -7,13 +7,13 @@
 
 import SwiftUI
 import SwiftData
-import AppKit
 
 /// A view that displays information for a single reinforcement event.
 /// Highlights the event if selected, and provides actions to add the event to the calendar or delete it.
 struct EventRow: View {
     /// The Core Data model context used for CRUD operations.
     @Environment(\.modelContext) private var context
+    @EnvironmentObject private var userFeedback: UserFeedback
     /// The reinforcement event to display.
     let event: ReinforcementTimeEvent
     
@@ -23,11 +23,17 @@ struct EventRow: View {
     /// Closure called when the delete button is tapped.
     var onDelete: () -> Void
     
+    @Environment(\.colorScheme) private var colorScheme
+
     /// State to control the display of calendar-related alerts.
     @State private var showingCalendarAlert = false
     
     /// Message displayed in the calendar alert.
     @State private var calendarAlertMessage = ""
+
+    private var isSelected: Bool {
+        selectedEvent?.id == event.id
+    }
     
     /// The main content and layout of the event row.
     var body: some View {
@@ -36,21 +42,18 @@ struct EventRow: View {
             detailsView
         }
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 18)
-                .fill(.ultraThinMaterial)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(selectedEvent?.id == event.id ? Color.accentColor : Color.gray.opacity(0.25), lineWidth: selectedEvent?.id == event.id ? 2 : 1)
-        )
-        .contentShape(Rectangle())
-        .onTapGesture {
-            selectedEvent = event
-        }
+        .glassEffect(rowGlass, in: .rect(cornerRadius: 18))
         .animation(.spring(duration: 0.25), value: selectedEvent?.id)
         .alert(calendarAlertMessage, isPresented: $showingCalendarAlert) {
-            Button("OK", role: .cancel) {}
+            Button(.ok, role: .cancel) {}
+        }
+    }
+
+    private var rowGlass: Glass {
+        if isSelected {
+            .regular.tint(.accentColor).interactive()
+        } else {
+            .regular.interactive()
         }
     }
     
@@ -81,57 +84,77 @@ private extension EventRow {
                     .font(.headline)
                     .strikethrough(event.isPastDue)
                 if let info = event.locationInfo{
-                    Text(" - Location \(info)")
+                    Text(.location(info))
                         .fontWeight(.regular)
                         .font(.headline)
                         .strikethrough(event.isPastDue)
                 }
             }
             Spacer()
-            Text(event.isDefence ? "Defence" : "Offence")
+            Text(event.isDefence ? String(localized: .defence) : String(localized: .offence))
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 .foregroundStyle(event.isDefence ? Color.red : Color.orange)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            selectedEvent = event
         }
     }
     /// A view displaying event details such as due dates and action buttons for calendar and deletion.
     var detailsView: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Due: \(localTimeString)")
+                Text(.due(localTimeString))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Text("UTC: \(utcDateFormatter.string(from: event.dueDate))")
+                Text(.utc(utcDateFormatter.string(from: event.dueDate)))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                selectedEvent = event
+            }
+
             Button {
-                Task{
-                 let success = await event.addToCalendar()
-                    if success {
-                        Log.info("Event added to calendar")
-                        //save and if error show an alert
-                        do{
-                           try context.save()
-                        }catch {
-                            calendarAlertMessage = "Failed to save event to calendar: \(error.localizedDescription)"
-                            showingCalendarAlert = true
+                Task { @MainActor in
+                    do {
+                        if event.calendarEventUUID != nil {
+                            try await event.deleteCalendarEvent()
+                            event.calendarEventUUID = nil
+                            try context.save()
+                            userFeedback.showRemovedFromCalendar(systemName: event.systemName)
+                        } else {
+                            let success = try await event.addToCalendar()
+                            if !success { return }
+                            try context.save()
+                            userFeedback.showAddedToCalendar(systemName: event.systemName)
                         }
+                    } catch let error as CalendarError {
+                        calendarAlertMessage = error.localizedDescription
+                        showingCalendarAlert = true
+                    } catch {
+                        calendarAlertMessage = error.localizedDescription
+                        showingCalendarAlert = true
                     }
                 }
             } label: {
-                Image(systemName: "calendar.badge.plus")
-                    .font(.title3)
+                Image(systemName: event.calendarEventUUID != nil ? "calendar.badge.minus" : "calendar.badge.plus")
             }
-            .buttonStyle(.borderless)
-            Button {
-                onDelete()
-            } label: {
+            .buttonStyle(.glass)
+            .help(String(localized: event.calendarEventUUID != nil ? .removeFromCalendar : .addToCalendar))
+
+            Button(action: onDelete) {
                 Image(systemName: "trash")
-                    .font(.title3)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 32, height: 32)
+                    .background(DSColors.destructiveFill(for: colorScheme), in: Circle())
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.plain)
+            .help(String(localized: .delete))
         }
     }
 }
@@ -140,6 +163,7 @@ private extension EventRow {
 #Preview {
     struct PreviewWrapper: View {
         @State private var selected: ReinforcementTimeEvent? = nil
+        @StateObject private var userFeedback = UserFeedback()
         
         var body: some View {
             let event = ReinforcementTimeEvent(
@@ -149,13 +173,15 @@ private extension EventRow {
                 isDefence: false
             )
             
-            EventRow(event: event, selectedEvent: $selected){
-                
+            ZStack {
+                AppBackground()
+                EventRow(event: event, selectedEvent: $selected) {}
+                    .padding()
             }
-                .frame(minWidth: 368)
+            .environmentObject(userFeedback)
+            .frame(minWidth: 368, minHeight: 160)
         }
     }
     
     return PreviewWrapper()
 }
-

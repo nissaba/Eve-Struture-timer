@@ -96,7 +96,9 @@ extension ModelContext: EventPersistence {
             event.dueDate = event.createdDate.addingTimeInterval(timeRemaining)
         }
         if event.calendarEventUUID != nil {
-            event.updateCalendarEvent()
+            Task { @MainActor in
+                try? await event.updateCalendarEvent()
+            }
         }
         
         saveChanges()
@@ -110,7 +112,9 @@ extension ModelContext: EventPersistence {
     /// Saves all changes in the current context, printing errors if save fails.
     private func saveChanges() {
         do {
+            processPendingChanges()
             try save()
+            processPendingChanges()
         } catch {
             Log.error("Save failed: \(error)")
         }

@@ -21,6 +21,9 @@ struct EventFormView: View {
     // Controls the sheet/modal visibility from the parent view.
     @Binding var isVisible: Bool
 
+    /// Called with the validated form values so the main window can write them into its own model context.
+    var onSave: (EventDraft) -> Void
+
     // Holds the view's state and logic for form inputs and validation.
     @State private var viewModel: EventFormViewModel
 
@@ -30,12 +33,15 @@ struct EventFormView: View {
     ///   - isVisible: Binding controlling the sheet/modal visibility.
     ///   - context: The model context used for data operations.
     ///   - selectedEvent: If non-nil, the event to edit; otherwise, prepares for a new event.
+    ///   - onSave: Receives the validated draft so the caller can persist it.
     init(
         isVisible: Binding<Bool>,
         context: ModelContext,
-        selectedEvent: ReinforcementTimeEvent? = nil
+        selectedEvent: ReinforcementTimeEvent? = nil,
+        onSave: @escaping (EventDraft) -> Void = { _ in }
     ) {
         self._isVisible = isVisible
+        self.onSave = onSave
         self._viewModel = State(
             initialValue: EventFormViewModel(
                 context: context,
@@ -46,10 +52,12 @@ struct EventFormView: View {
 
     // The main view content including input fields, result display, and action buttons.
     var body: some View {
-        VStack {
-            inputFields
-            resultView
-            actionButtons
+        ScrollView {
+            VStack {
+                inputFields
+                resultView
+                actionButtons
+            }
         }
         .onChange(of: viewModel.duration) { _, _ in
             if viewModel.isAllValid {
@@ -105,7 +113,7 @@ struct EventFormView: View {
             .padding()
             
             HStack {
-                Text("Duration")
+                Text(.duration)
                 DurationPicker(duration: $viewModel.duration)
             }
 
@@ -144,6 +152,7 @@ struct EventFormView: View {
             Spacer()
             Button(Constants.saveButton, action: saveEvent)
                 .disabled(!viewModel.isAllValid)
+                .keyboardShortcut(.defaultAction)
             Button(Constants.cancelButton, action: cancelAction)
             Spacer()
         }
@@ -156,12 +165,11 @@ struct EventFormView: View {
 
     // Saves a new or edited event if inputs are valid, then dismisses the form.
     private func saveEvent() {
-        guard viewModel.isAllValid else {
+        guard let draft = viewModel.makeDraft() else {
             return
         }
 
-        viewModel.saveEvent()
-
+        onSave(draft)
         isVisible = false
     }
 }
@@ -186,8 +194,8 @@ extension EventFormView {
         static let copyButton = "Copy"
         static let saveButton = "Save"
         static let cancelButton = "Cancel"
-        static let formWidth: CGFloat = 300
-        static let formHeight: CGFloat = 450
+        static let formWidth: CGFloat = 340
+        static let formHeight: CGFloat = 600
         static let invalidInput = "Invalid input."
         static let planetNumberPattern = "^[1-9]\\d*$"
         static let fieldTopPadding: CGFloat = 8

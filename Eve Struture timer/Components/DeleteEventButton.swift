@@ -18,8 +18,10 @@ struct DeleteEventButton: View {
     @FocusedBinding(\.deleteRequested) private var deleteRequested
 
     var body: some View {
-        Button("Delete Event", role: .destructive) {
+        Button {
             deleteRequested = true
+        } label: {
+            Label(.deleteEvent, systemImage: "trash")
         }
         .disabled(selectedEvent?.wrappedValue == nil)
     }
