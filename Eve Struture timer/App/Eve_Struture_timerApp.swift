@@ -20,7 +20,7 @@ struct MyApp: App {
 
     var body: some Scene {
         Window(.eveStructureTimer, id: "mainWindow") {
-            EventList()
+            MainTabView()
                 .frame(width: 400, height: 700)
                 .overlay {
                     FeedbackBannerOverlay(feedback: userFeedback)

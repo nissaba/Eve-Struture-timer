@@ -23,11 +23,13 @@ enum EveOAuth2Error: Error {
 final class EveOAuth2Client: NSObject {
     private static let clientID = ApiInfo.eveClientID
     private static let callbackURL = ApiInfo.eveCallbackURL
-    /// Scopes for corporation structure reinforcement timers.
-    /// ESI requires Station Manager or Director on the structures route.
+    /// Scopes for corporation structures and character calendar events.
+    /// Structures require Station Manager or Director on the structures route.
     private static let scopes = [
         "esi-characters.read_corporation_roles.v1",
-        "esi-corporations.read_structures.v1"
+        "esi-corporations.read_structures.v1",
+        "esi-calendar.read_calendar_events.v1",
+        "esi-calendar.respond_calendar_events.v1"
     ].joined(separator: " ")
     private static let authorizeURL = "https://login.eveonline.com/v2/oauth/authorize"
     private static let tokenURL = "https://login.eveonline.com/v2/oauth/token"

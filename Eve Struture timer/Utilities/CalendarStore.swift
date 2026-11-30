@@ -41,4 +41,35 @@ final class CalendarStore {
         }
         return calendar
     }
+
+    /// Creates a calendar event and returns its EventKit identifier.
+    func addEvent(title: String, start: Date, end: Date, notes: String?) throws -> String {
+        let calendar = try defaultWritableCalendar()
+        let event = EKEvent(eventStore: store)
+        event.title = title
+        event.startDate = start
+        event.endDate = end
+        event.notes = notes
+        event.calendar = calendar
+        do {
+            try store.save(event, span: .thisEvent, commit: true)
+            guard let identifier = event.eventIdentifier else {
+                throw CalendarError.noDefaultCalendar
+            }
+            return identifier
+        } catch let error as CalendarError {
+            throw error
+        } catch {
+            throw CalendarError.saveFailed(underlying: error)
+        }
+    }
+
+    func removeEvent(identifier: String) throws {
+        guard let event = store.event(withIdentifier: identifier) else { return }
+        do {
+            try store.remove(event, span: .thisEvent, commit: true)
+        } catch {
+            throw CalendarError.saveFailed(underlying: error)
+        }
+    }
 }

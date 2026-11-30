@@ -57,7 +57,7 @@ struct AddEventToCalendarButton: View {
         .alert(.errorAddingToCalendar, isPresented: $showErrorAlert, actions: {
             Button(.ok, role: .cancel) { }
         }, message: {
-            Text(errorMessage ?? "Unknown error.")
+            Text(errorMessage ?? String(localized: .unknownError))
         })
     }
 }

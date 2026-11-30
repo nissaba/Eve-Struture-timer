@@ -40,6 +40,16 @@ final class UserFeedback: ObservableObject {
         )
     }
 
+    func showInvitationResponse(_ title: LocalizedStringResource, eventTitle: String) {
+        present(
+            Banner(
+                title: title,
+                detail: eventTitle,
+                systemImage: "envelope.open.fill"
+            )
+        )
+    }
+
     private func present(_ banner: Banner) {
         dismissTask?.cancel()
         withAnimation(.spring(duration: 0.35)) {

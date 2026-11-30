@@ -22,9 +22,9 @@ enum CalendarError: Error, LocalizedError {
         case .accessDenied:
             String(localized: .calendarAccessDeniedMessage)
         case .noDefaultCalendar:
-            "No default calendar is available."
+            String(localized: .noDefaultCalendarAvailable)
         case .calendarNotWritable:
-            "The default calendar does not allow adding events."
+            String(localized: .calendarNotWritable)
         case .saveFailed(let underlying):
             underlying.localizedDescription
         }
