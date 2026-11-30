@@ -24,41 +24,37 @@ struct DurationPicker: View {
     }
     
     var body: some View {
-        VStack{
-            HStack(spacing: 30){
-                Text("Days")
-                Text(.hours)
-                Text(.minutes)
+        VStack(spacing: DSSpacing.xs) {
+            HStack(spacing: DSSpacing.xxxl) {
+                Text(LocalizedStringResource("Duration Days"))
+                Text(LocalizedStringResource("Hours"))
+                Text(LocalizedStringResource("Minutes"))
             }
-            .font(.footnote)
+            .font(DSTypography.formFootnote)
             HStack {
                 Spacer()
-                // Days
                 CustomNumberPicker(value: $days, maxValue: 7)
                 Text(.semiCol)
-                // Hours
                 CustomNumberPicker(value: $hours, maxValue: 23)
                 Text(.semiCol)
-                // Minutes
                 CustomNumberPicker(value: $minutes, maxValue: 59)
-               Spacer()
+                Spacer()
             }
-           
         }
         .frame(width: 170, height: 40)
-        .padding()
+        .padding(DSSpacing.sm)
         .onAppear {
             days = duration.days
             hours = duration.hours
             minutes = duration.minutes
         }
-        .onChange(of: days) { _,newValue in
+        .onChange(of: days) { _, newValue in
             duration = Duration(days: newValue, hours: hours, minutes: minutes)
         }
-        .onChange(of: hours) { _,newValue in
+        .onChange(of: hours) { _, newValue in
             duration = Duration(days: days, hours: newValue, minutes: minutes)
         }
-        .onChange(of: minutes) { _,newValue in
+        .onChange(of: minutes) { _, newValue in
             duration = Duration(days: days, hours: hours, minutes: newValue)
         }
     }

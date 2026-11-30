@@ -27,14 +27,14 @@ struct EventRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DSSpacing.md) {
             headerView
             footerView
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .opacity(event.isPastDue ? 0.72 : 1)
-        .glassEffect(rowGlass, in: .rect(cornerRadius: 16))
+        .padding(.horizontal, DSSpacing.rowPaddingH)
+        .padding(.vertical, DSSpacing.rowPaddingV)
+        .opacity(event.isPastDue ? DSSpacing.pastOpacity : 1)
+        .glassEffect(rowGlass, in: .rect(cornerRadius: DSSpacing.rowCorner))
         .accessibleAnimation(.spring(duration: 0.28), value: selectedEvent?.id, reduceMotion: reduceMotion)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityRowLabel)
@@ -97,11 +97,11 @@ private extension EventRow {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(event.systemName)
-                    .font(.headline.weight(.semibold))
+                    .font(DSTypography.rowTitle)
                     .strikethrough(event.isPastDue)
                 if let info = event.locationInfo {
                     Text(.location(info))
-                        .font(.headline.weight(.regular))
+                        .font(DSTypography.rowTitleSecondary)
                         .foregroundStyle(.secondary)
                         .strikethrough(event.isPastDue)
                 }
@@ -114,7 +114,7 @@ private extension EventRow {
             } icon: {
                 Image(systemName: event.isDefence ? "shield.lefthalf.filled" : "bolt.fill")
             }
-            .font(.caption.weight(.semibold))
+            .font(DSTypography.rowBadge)
             .foregroundStyle(event.isDefence ? Color.red : Color.orange)
             .labelStyle(.titleAndIcon)
             .fixedSize()
@@ -128,10 +128,10 @@ private extension EventRow {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(.due(localTimeString))
-                    .font(.subheadline)
+                    .font(DSTypography.rowMeta)
                     .foregroundStyle(.secondary)
                 Text(.utc(utcTimeString))
-                    .font(.caption)
+                    .font(DSTypography.rowCaption)
                     .foregroundStyle(.tertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,7 +172,7 @@ private extension EventRow {
         } label: {
             Image(systemName: event.calendarEventUUID != nil ? "calendar.badge.minus" : "calendar.badge.plus")
                 .font(.body.weight(.medium))
-                .frame(width: 28, height: 28)
+                .frame(width: DSSpacing.actionHit, height: DSSpacing.actionHit)
         }
         .buttonStyle(.glass)
         .controlSize(.small)
@@ -191,7 +191,7 @@ private extension EventRow {
             Image(systemName: "trash")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
+                .frame(width: DSSpacing.actionHit, height: DSSpacing.actionHit)
                 .background(DSColors.destructiveFill(for: colorScheme), in: Circle())
         }
         .buttonStyle(.plain)

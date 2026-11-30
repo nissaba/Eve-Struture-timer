@@ -4,6 +4,14 @@
 //
 //  Shared helpers for VoiceOver / Full Keyboard Access quality.
 //
+//  Accessibility Inspector checklist (Phase 3 / ADA):
+//  1. VoiceOver — Timers list empty CTA, EventRow actions, form fields, feedback banner.
+//  2. VoiceOver — EVE calendar rows, RSVP menu, Mac Calendar toggle, ESI toolbar menu.
+//  3. Full Keyboard Access — tab through toolbar, lists, form Save/Cancel, confirmationDialog.
+//  4. Dynamic Type / window resize — main window uses contentMinSize; verify no clipped labels.
+//  5. Reduce Motion — banner, row selection spring, pull-to-refresh, validation shake all honor it.
+//  6. TipKit — CreateTimerTip / ConnectESITip popovers remain readable with VoiceOver.
+//
 
 import SwiftUI
 

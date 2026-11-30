@@ -19,17 +19,17 @@ struct EveCalendarEventRow: View {
     @State private var showAlert = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DSSpacing.md) {
             headerView
             if !item.attendees.isEmpty {
                 attendeesView
             }
             footerView
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .opacity(item.isPast ? 0.72 : 1)
-        .glassEffect(rowGlass, in: .rect(cornerRadius: 16))
+        .padding(.horizontal, DSSpacing.rowPaddingH)
+        .padding(.vertical, DSSpacing.rowPaddingV)
+        .opacity(item.isPast ? DSSpacing.pastOpacity : 1)
+        .glassEffect(rowGlass, in: .rect(cornerRadius: DSSpacing.rowCorner))
         .accessibleAnimation(.spring(duration: 0.28), value: isSelected, reduceMotion: reduceMotion)
         .accessibleAnimation(.easeInOut(duration: 0.2), value: item.attendees, reduceMotion: reduceMotion)
         .accessibilityElement(children: .contain)
@@ -68,9 +68,9 @@ struct EveCalendarEventRow: View {
     }
 
     private var headerView: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
             Text(item.title)
-                .font(.headline.weight(.semibold))
+                .font(DSTypography.rowTitle)
                 .strikethrough(item.isPast)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -81,7 +81,7 @@ struct EveCalendarEventRow: View {
                 } icon: {
                     Image(systemName: "exclamationmark.circle.fill")
                 }
-                .font(.caption.weight(.semibold))
+                .font(DSTypography.rowBadge)
                 .foregroundStyle(.orange)
                 .labelStyle(.titleAndIcon)
                 .fixedSize()
@@ -93,7 +93,7 @@ struct EveCalendarEventRow: View {
     }
 
     private var attendeesView: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
             ForEach(item.attendees) { attendee in
                 EveCalendarAttendeeRow(
                     attendee: attendee,
@@ -105,13 +105,13 @@ struct EveCalendarEventRow: View {
     }
 
     private var footerView: some View {
-        HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: DSSpacing.md) {
+            VStack(alignment: .leading, spacing: DSSpacing.xxs) {
                 Text(.due(localTimeString))
-                    .font(.subheadline)
+                    .font(DSTypography.rowMeta)
                     .foregroundStyle(.secondary)
                 Text(.utc(utcTimeString))
-                    .font(.caption)
+                    .font(DSTypography.rowCaption)
                     .foregroundStyle(.tertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -131,7 +131,7 @@ struct EveCalendarEventRow: View {
                             .font(.body.weight(.medium))
                     }
                 }
-                .frame(width: 28, height: 28)
+                .frame(width: DSSpacing.actionHit, height: DSSpacing.actionHit)
             }
             .buttonStyle(.glass)
             .controlSize(.small)

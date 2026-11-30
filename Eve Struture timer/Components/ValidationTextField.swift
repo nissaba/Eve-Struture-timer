@@ -47,19 +47,17 @@ struct ValidationTextField: View {
     // MARK: - Body
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            // Optional field label
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
             if let label, !label.isEmpty {
                 Text(label)
-                    .font(.headline)
+                    .font(DSTypography.formLabel)
                     .accessibilityHidden(true)
             }
 
-            // The main input field
             TextField(placeHolder, text: $text)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
                 .overlay(
-                    RoundedRectangle(cornerRadius: 5)
+                    RoundedRectangle(cornerRadius: DSSpacing.fieldCorner)
                         .stroke(errorMessage == nil ? Color.clear : Color.red, lineWidth: 2)
                 )
                 .modifier(Shake(animatableData: CGFloat(shakeTrigger)))
@@ -79,25 +77,24 @@ struct ValidationTextField: View {
                     }
                 }
 
-            // Error message display (also conveyed via accessibilityHint / announcement)
             if let errorMessage {
                 Text(errorMessage)
-                    .font(.caption)
-                    .foregroundColor(.red)
-                    .padding(.leading, 5)
+                    .font(DSTypography.rowCaption)
+                    .foregroundStyle(.red)
+                    .padding(.leading, DSSpacing.xs)
                     .accessibilityHidden(true)
             }
         }
-        .padding(.horizontal)
     }
 }
+
 // MARK: - Shake Effect
 
 /// A view modifier that applies a shake animation when the validation fails.
 struct Shake: GeometryEffect {
-    var amount: CGFloat = 10        // Horizontal shake amount
-    var shakesPerUnit = 3           // Number of shakes per animation unit
-    var animatableData: CGFloat     // Driven by attempt count
+    var amount: CGFloat = 10
+    var shakesPerUnit = 3
+    var animatableData: CGFloat
 
     func effectValue(size: CGSize) -> ProjectionTransform {
         ProjectionTransform(
@@ -108,7 +105,6 @@ struct Shake: GeometryEffect {
         )
     }
 }
-
 
 #Preview("Valid") {
     @Previewable @State var text: String = "8"
@@ -135,4 +131,3 @@ struct Shake: GeometryEffect {
     )
     .padding()
 }
-

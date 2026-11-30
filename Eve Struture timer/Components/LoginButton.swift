@@ -2,8 +2,6 @@
 //  LoginButton.swift
 //  Eve Struture timer
 //
-//  Created by Pascale on 2025-08-03.
-//
 
 import SwiftUI
 
@@ -46,18 +44,8 @@ struct LoginButton: View {
 
         if let error = accountStore.loginError {
             Text(.loginFailed(error.localizedDescription))
-                .foregroundColor(.red)
+                .foregroundStyle(.red)
         }
-
-        Divider()
-
-        Button(.addEvents) {
-            if accountStore.hasAnyAccount && !accountStore.hasStructureAccess {
-                accountStore.showRoleAlert = true
-            }
-            // TODO: import corporation structure reinforcements when role is valid
-        }
-        .disabled(!accountStore.hasAnyAccount || accountStore.isCheckingStructureAccess)
     }
 
     private func calendarVisibilityBinding(for account: CharacterAccountSnapshot) -> Binding<Bool> {
@@ -68,5 +56,33 @@ struct LoginButton: View {
             },
             set: { accountStore.setCalendarVisible($0, for: account.id) }
         )
+    }
+}
+
+/// Toolbar control that surfaces ESI account presence in-window (not only the menu bar).
+struct EveESIToolbarMenu: View {
+    @EnvironmentObject private var accountStore: CharacterAccountStore
+
+    var body: some View {
+        Menu {
+            LoginButton()
+        } label: {
+            Label {
+                if accountStore.hasAnyAccount {
+                    Text(accountStore.accounts.count == 1
+                          ? accountStore.accounts[0].name
+                          : String(localized: .eveEsi))
+                } else {
+                    Text(.addCharacter)
+                }
+            } icon: {
+                Image(systemName: accountStore.hasAnyAccount
+                      ? "person.crop.circle.badge.checkmark"
+                      : "person.crop.circle.badge.plus")
+            }
+        }
+        .disabled(!FeatureFlags.eveOnlineSSO || accountStore.isLoggingIn)
+        .help(String(localized: .eveEsi))
+        .accessibilityLabel(Text(.eveEsi))
     }
 }

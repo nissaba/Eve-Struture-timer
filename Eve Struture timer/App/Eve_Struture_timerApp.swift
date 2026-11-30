@@ -7,6 +7,7 @@
 
 import SwiftData
 import SwiftUI
+import TipKit
 
 /// Main entry point of the application.
 @main
@@ -32,12 +33,13 @@ struct MyApp: App {
         _accountStore = StateObject(
             wrappedValue: CharacterAccountStore(modelContext: container.mainContext)
         )
+        OnboardingTips.configure()
     }
 
     var body: some Scene {
         Window(.eveStructureTimer, id: "mainWindow") {
             MainTabView()
-                .frame(width: 400, height: 700)
+                .frame(minWidth: 380, idealWidth: 440, minHeight: 520, idealHeight: 720)
                 .overlay {
                     FeedbackBannerOverlay(feedback: userFeedback)
                 }
@@ -56,7 +58,8 @@ struct MyApp: App {
         .environmentObject(selectionModel)
         .environmentObject(accountStore)
         .environmentObject(userFeedback)
-        .windowResizability(.contentSize)
+        .defaultSize(width: 440, height: 720)
+        .windowResizability(.contentMinSize)
         .modelContainer(modelContainer)
         .commands {
             CommandGroup(replacing: .appInfo) {
@@ -78,7 +81,7 @@ struct MyApp: App {
                 }
             }
 
-            CommandMenu("Events") {
+            CommandMenu(.eventsMenu) {
                 EditEventButton().keyboardShortcut("E")
                 AddEventToCalendarButton().keyboardShortcut("F")
                 Divider()

@@ -4,40 +4,51 @@ import AppKit
 struct AboutThisAppView: View {
     var onClose: (() -> Void)? = nil
 
+    private var copyrightYear: Int {
+        Calendar.current.component(.year, from: Date())
+    }
+
     var body: some View {
-        VStack(spacing: 16) {
-            Image("AppIconLarge")
-                .resizable()
-                .frame(width: 80, height: 80)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(radius: 4)
+        ZStack {
+            AppBackground()
+            VStack(spacing: DSSpacing.xxl) {
+                Image("AppIconLarge")
+                    .resizable()
+                    .frame(width: 80, height: 80)
+                    .clipShape(RoundedRectangle(cornerRadius: DSSpacing.rowCorner, style: .continuous))
+                    .shadow(radius: 4)
+                    .accessibilityHidden(true)
 
-            Text(verbatim: "Eve Online Structure Timer")
-                .font(.title)
-                .bold()
+                Text(.eveStructureTimer)
+                    .font(.title.weight(.bold))
+                    .multilineTextAlignment(.center)
 
-            Text(Bundle.appVersionAndBuild())
-                .font(.subheadline)
+                Text(Bundle.appVersionAndBuild())
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
-            Text(.trackWhenStructuresLeaveReinforcementAndKeepAReminderInYourCalendar)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
+                Text(.trackWhenStructuresLeaveReinforcementAndKeepAReminderInYourCalendar)
+                    .font(.body)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, DSSpacing.sm)
 
-            Text("© 2025 Pascale Beaulac")
-                .font(.footnote)
-                .foregroundColor(.secondary)
+                Text(.copyrightFormat(copyrightYear))
+                    .font(.footnote)
+                    .foregroundStyle(.tertiary)
 
-            HStack {
-                Spacer()
-                Button(.close) {
-                    onClose?()
+                HStack {
+                    Spacer()
+                    Button(.close) {
+                        onClose?()
+                    }
+                    .keyboardShortcut(.cancelAction)
                 }
-                .keyboardShortcut(.cancelAction)
             }
-            .padding(.top)
+            .padding(DSSpacing.xxxl)
         }
-        .padding()
-        .fixedSize()
+        .frame(minWidth: 360, idealWidth: 400)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

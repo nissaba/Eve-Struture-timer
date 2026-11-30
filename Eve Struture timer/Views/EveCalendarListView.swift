@@ -23,6 +23,11 @@ struct EveCalendarListView: View {
             .navigationTitle(.eveCalendar)
             .searchable(text: $searchText, prompt: Text(.searchEveCalendar))
             .toolbar {
+                if FeatureFlags.eveOnlineSSO {
+                    ToolbarItem(placement: .automatic) {
+                        EveESIToolbarMenu()
+                    }
+                }
                 ToolbarItem(placement: .automatic) {
                     characterFilterMenu
                 }
@@ -68,17 +73,25 @@ struct EveCalendarListView: View {
                 description: Text(.eveCalendarUnavailableMessage)
             )
         } else if !accountStore.hasAnyAccount {
-            ContentUnavailableView(
-                .signInToViewEveCalendar,
-                systemImage: "person.crop.circle.badge.plus",
-                description: Text(.signInToViewEveCalendarMessage)
-            )
+            ContentUnavailableView {
+                Label(.signInToViewEveCalendar, systemImage: "person.crop.circle.badge.plus")
+            } description: {
+                Text(.signInToViewEveCalendarMessage)
+            } actions: {
+                Button(.addCharacter) {
+                    accountStore.addCharacter()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(accountStore.isLoggingIn)
+            }
         } else if accountStore.visibleCalendarAccounts.isEmpty {
-            ContentUnavailableView(
-                .noVisibleEveCalendars,
-                systemImage: "line.3.horizontal.decrease.circle",
-                description: Text(.noVisibleEveCalendarsMessage)
-            )
+            ContentUnavailableView {
+                Label(.noVisibleEveCalendars, systemImage: "line.3.horizontal.decrease.circle")
+            } description: {
+                Text(.noVisibleEveCalendarsMessage)
+            } actions: {
+                characterFilterMenu
+            }
         } else if viewModel.isLoading && viewModel.events.isEmpty {
             ProgressView()
                 .controlSize(.large)
@@ -120,8 +133,8 @@ struct EveCalendarListView: View {
                 }
             } else {
                 MacPullToRefresh(onRefresh: reloadNow) {
-                    GlassEffectContainer(spacing: 12) {
-                        LazyVStack(alignment: .leading, spacing: 12, pinnedViews: [.sectionHeaders]) {
+                    GlassEffectContainer(spacing: DSSpacing.listStack) {
+                        LazyVStack(alignment: .leading, spacing: DSSpacing.listStack, pinnedViews: [.sectionHeaders]) {
                             ForEach(sections) { section in
                                 Section {
                                     ForEach(section.events) { item in
@@ -139,17 +152,17 @@ struct EveCalendarListView: View {
                                     }
                                 } header: {
                                     Text(section.title)
-                                        .font(.headline)
+                                        .font(DSTypography.sectionHeader)
                                         .foregroundStyle(.secondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(.horizontal, 4)
-                                        .padding(.vertical, 6)
+                                        .padding(.horizontal, DSSpacing.xs)
+                                        .padding(.vertical, DSSpacing.sm)
                                         .background(.ultraThinMaterial)
                                 }
                             }
                         }
                     }
-                    .padding()
+                    .padding(DSSpacing.listPadding)
                 }
             }
         }

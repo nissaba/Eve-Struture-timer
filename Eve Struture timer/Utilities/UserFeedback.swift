@@ -3,10 +3,10 @@
 //  Eve Struture timer
 //
 
+import AppKit
 import SwiftUI
 
 /// In-app transient confirmation for actions the user just completed.
-/// Prefer this over system notifications for foreground confirmations (HIG).
 @MainActor
 final class UserFeedback: ObservableObject {
     struct Banner: Equatable, Identifiable {
@@ -50,9 +50,30 @@ final class UserFeedback: ObservableObject {
         )
     }
 
+    func showTimerSaved(systemName: String) {
+        present(
+            Banner(
+                title: .timerSaved,
+                detail: systemName,
+                systemImage: "checkmark.circle.fill"
+            )
+        )
+    }
+
+    func showTimerDeleted(systemName: String) {
+        present(
+            Banner(
+                title: .timerDeleted,
+                detail: systemName,
+                systemImage: "trash.fill"
+            )
+        )
+    }
+
     private func present(_ banner: Banner) {
         dismissTask?.cancel()
-        withAnimation(.spring(duration: 0.35)) {
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.35)) {
             self.banner = banner
         }
         var announcement = String(localized: banner.title)
@@ -63,7 +84,7 @@ final class UserFeedback: ObservableObject {
         dismissTask = Task {
             try? await Task.sleep(for: .seconds(2.4))
             guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.25)) {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) {
                 if self.banner?.id == banner.id {
                     self.banner = nil
                 }
@@ -75,31 +96,32 @@ final class UserFeedback: ObservableObject {
 /// Floating confirmation banner shown at the top of the main window.
 struct FeedbackBannerOverlay: View {
     @ObservedObject var feedback: UserFeedback
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack {
             if let banner = feedback.banner {
-                HStack(spacing: 10) {
+                HStack(spacing: DSSpacing.md) {
                     Image(systemName: banner.systemImage)
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.primary)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DSSpacing.xxs) {
                         Text(banner.title)
-                            .font(.headline)
+                            .font(DSTypography.bannerTitle)
                         if let detail = banner.detail {
                             Text(detail)
-                                .font(.subheadline)
+                                .font(DSTypography.bannerDetail)
                                 .foregroundStyle(.secondary)
                         }
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
+                .padding(.horizontal, DSSpacing.xl)
+                .padding(.vertical, DSSpacing.lg)
                 .frame(maxWidth: 320)
-                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 14))
-                .padding(.top, 10)
+                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: DSSpacing.bannerCorner))
+                .padding(.top, DSSpacing.md)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isStaticText)
                 .accessibilityLabel(Text(.accessibilityFeedbackBanner))
@@ -109,7 +131,11 @@ struct FeedbackBannerOverlay: View {
                             ?? String(localized: banner.title)
                     )
                 )
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(
+                    reduceMotion
+                        ? .opacity
+                        : .move(edge: .top).combined(with: .opacity)
+                )
             }
             Spacer()
         }
