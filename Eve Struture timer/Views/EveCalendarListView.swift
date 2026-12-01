@@ -64,6 +64,12 @@ struct EveCalendarListView: View {
             .task(id: accountVisibilityKey) {
                 scheduleReload()
             }
+            .onChange(of: path.count) { _, count in
+                // Leaving the detail clears the list highlight.
+                if count == 0 {
+                    selectedEventID = nil
+                }
+            }
         }
     }
 

@@ -123,11 +123,35 @@ struct EveCalendarEventRow: View {
     }
 
     private var summaryView: some View {
-        Text(item.attendeeSummaryLabel)
-            .font(DSTypography.rowCaption)
-            .foregroundStyle(.secondary)
-            .lineLimit(2)
-            .accessibilityHidden(true)
+        HStack(spacing: 6) {
+            Text("\(item.attendees.count)")
+            Image(systemName: "person.crop.circle")
+                .imageScale(.small)
+
+            Text("|")
+                .foregroundStyle(.tertiary)
+
+            Text(LocalizedStringResource("Calendar RSVP Summary Prefix"))
+                .fontWeight(.medium)
+
+            rsvpStat(count: item.acceptedCount, systemImage: "checkmark", tint: Color(red: 0.20, green: 0.78, blue: 0.35))
+            rsvpStat(count: item.tentativeCount, systemImage: "questionmark", tint: Color(red: 1.0, green: 0.55, blue: 0.10))
+            rsvpStat(count: item.declinedCount, systemImage: "xmark", tint: Color(red: 1.0, green: 0.27, blue: 0.23))
+        }
+        .font(DSTypography.rowCaption)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .accessibilityHidden(true)
+    }
+
+    private func rsvpStat(count: Int, systemImage: String, tint: Color) -> some View {
+        HStack(spacing: 2) {
+            Text("\(count)")
+            Image(systemName: systemImage)
+                .imageScale(.small)
+                .fontWeight(.semibold)
+                .foregroundStyle(tint)
+        }
     }
 
     private var footerView: some View {

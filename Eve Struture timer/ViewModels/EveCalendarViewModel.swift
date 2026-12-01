@@ -83,40 +83,30 @@ struct EveCalendarListItem: Identifiable, Hashable {
         }
     }
 
-    /// Compact list summary, e.g. "3 characters · 2 accepted".
-    var attendeeSummaryLabel: String {
-        let count = attendees.count
-        let charactersPart = String(
-            localized: LocalizedStringResource("Calendar Characters Count \(count)")
-        )
-        guard count > 0 else { return charactersPart }
+    var acceptedCount: Int { attendees.filter { $0.response == "accepted" }.count }
+    var tentativeCount: Int { attendees.filter { $0.response == "tentative" }.count }
+    var declinedCount: Int { attendees.filter { $0.response == "declined" }.count }
+    var pendingCount: Int { attendees.filter { $0.response == "not_responded" }.count }
 
-        var parts: [String] = [charactersPart]
-        let accepted = attendees.filter { $0.response == "accepted" }.count
-        let tentative = attendees.filter { $0.response == "tentative" }.count
-        let declined = attendees.filter { $0.response == "declined" }.count
-        let pending = attendees.filter { $0.response == "not_responded" }.count
-        if accepted > 0 {
+    /// Spoken / search-friendly RSVP summary.
+    var attendeeSummaryLabel: String {
+        let prefix = String(localized: LocalizedStringResource("Calendar RSVP Summary Prefix"))
+        let charactersPart = String(
+            localized: LocalizedStringResource("Calendar Characters Count \(attendees.count)")
+        )
+        var parts: [String] = [
+            "\(prefix)",
+            charactersPart,
+            String(localized: LocalizedStringResource("Calendar Accepted Count \(acceptedCount)")),
+            String(localized: LocalizedStringResource("Calendar Tentative Count \(tentativeCount)")),
+            String(localized: LocalizedStringResource("Calendar Declined Count \(declinedCount)")),
+        ]
+        if pendingCount > 0 {
             parts.append(
-                String(localized: LocalizedStringResource("Calendar Accepted Count \(accepted)"))
+                String(localized: LocalizedStringResource("Calendar Pending Count \(pendingCount)"))
             )
         }
-        if tentative > 0 {
-            parts.append(
-                String(localized: LocalizedStringResource("Calendar Tentative Count \(tentative)"))
-            )
-        }
-        if declined > 0 {
-            parts.append(
-                String(localized: LocalizedStringResource("Calendar Declined Count \(declined)"))
-            )
-        }
-        if pending > 0 {
-            parts.append(
-                String(localized: LocalizedStringResource("Calendar Pending Count \(pending)"))
-            )
-        }
-        return parts.joined(separator: " · ")
+        return parts.joined(separator: ", ")
     }
 
     func matches(searchText: String) -> Bool {
