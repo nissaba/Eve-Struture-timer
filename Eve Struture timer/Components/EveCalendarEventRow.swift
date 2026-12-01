@@ -55,6 +55,19 @@ struct EveCalendarEventRow: View {
         var parts: [String] = []
         parts.append(String(localized: .due(localTimeString)))
         parts.append(String(localized: .utc(utcTimeString)))
+        if let kind = item.ownerKindLabel {
+            if let ownerName = item.ownerName, !ownerName.isEmpty {
+                parts.append(
+                    String(
+                        localized: LocalizedStringResource(
+                            "Accessibility Calendar Owner \(kind), \(ownerName)"
+                        )
+                    )
+                )
+            } else {
+                parts.append(kind)
+            }
+        }
         if item.importance > 0 { parts.append(String(localized: .accessibilityImportantEvent)) }
         if item.isPast { parts.append(String(localized: .accessibilityPastDue)) }
         parts.append(
@@ -68,23 +81,44 @@ struct EveCalendarEventRow: View {
     }
 
     private var headerView: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
-            Text(item.title)
-                .font(DSTypography.rowTitle)
-                .strikethrough(item.isPast)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: DSSpacing.xxs) {
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
+                Text(item.title)
+                    .font(DSTypography.rowTitle)
+                    .strikethrough(item.isPast)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-            if item.importance > 0 {
-                Label {
-                    Text(.importantEvent)
-                } icon: {
-                    Image(systemName: "exclamationmark.circle.fill")
+                if let kind = item.ownerKindLabel {
+                    Label {
+                        Text(kind)
+                    } icon: {
+                        Image(systemName: item.ownerKindSystemImage)
+                    }
+                    .font(DSTypography.rowBadge)
+                    .foregroundStyle(.secondary)
+                    .labelStyle(.titleAndIcon)
+                    .fixedSize()
                 }
-                .font(DSTypography.rowBadge)
-                .foregroundStyle(.orange)
-                .labelStyle(.titleAndIcon)
-                .fixedSize()
+
+                if item.importance > 0 {
+                    Label {
+                        Text(.importantEvent)
+                    } icon: {
+                        Image(systemName: "exclamationmark.circle.fill")
+                    }
+                    .font(DSTypography.rowBadge)
+                    .foregroundStyle(.orange)
+                    .labelStyle(.titleAndIcon)
+                    .fixedSize()
+                }
+            }
+
+            if let ownerName = item.ownerName, !ownerName.isEmpty {
+                Text(ownerName)
+                    .font(DSTypography.rowCaption)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
             }
         }
         .contentShape(Rectangle())

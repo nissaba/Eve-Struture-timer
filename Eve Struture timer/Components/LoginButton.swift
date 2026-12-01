@@ -41,11 +41,6 @@ struct LoginButton: View {
             .disabled(accountStore.isLoggingIn)
             .keyboardShortcut("L")
         }
-
-        if let error = accountStore.loginError {
-            Text(.loginFailed(error.localizedDescription))
-                .foregroundStyle(.red)
-        }
     }
 
     private func calendarVisibilityBinding(for account: CharacterAccountSnapshot) -> Binding<Bool> {

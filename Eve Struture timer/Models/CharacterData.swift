@@ -74,6 +74,15 @@ public final class CharacterData {
 struct CharacterAccountSnapshot: Identifiable, Hashable {
     let id: Int
     let name: String
+    let portraitURL: URL?
+    let corporationID: Int?
     let isCalendarVisible: Bool
     let hasStructureAccess: Bool
+}
+
+enum EveImageServer {
+    /// Public CDN portrait — no auth required.
+    static func characterPortraitURL(characterId: Int, size: Int = 128) -> URL {
+        URL(string: "https://images.evetech.net/characters/\(characterId)/portrait?size=\(size)")!
+    }
 }

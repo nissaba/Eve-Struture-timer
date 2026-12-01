@@ -15,6 +15,13 @@ struct EveCalendarAttendee: Identifiable, Hashable {
     var id: Int { characterId }
 }
 
+/// Detail enrichment from the calendar event detail route.
+struct EveCalendarDetailEnrichment: Hashable {
+    let response: String
+    let ownerType: String
+    let ownerName: String
+}
+
 /// Row model for the EVE character calendar list (deduplicated by `eventId`).
 struct EveCalendarListItem: Identifiable, Hashable {
     let eventId: Int
@@ -23,6 +30,9 @@ struct EveCalendarListItem: Identifiable, Hashable {
     let importance: Int
     var attendees: [EveCalendarAttendee]
     var macCalendarEventID: String?
+    /// ESI `owner_type` from detail (`character`, `corporation`, `alliance`, …).
+    var ownerType: String?
+    var ownerName: String?
 
     var id: Int { eventId }
 
@@ -42,6 +52,20 @@ struct EveCalendarListItem: Identifiable, Hashable {
         attendees.map(\.characterName).joined(separator: ", ")
     }
 
+    /// Localized kind label for the owner type badge, if known.
+    var ownerKindLabel: String? {
+        Self.ownerKindLabel(for: ownerType)
+    }
+
+    var ownerKindSystemImage: String {
+        switch ownerType?.lowercased() {
+        case "character": "person"
+        case "corporation": "building.2"
+        case "alliance": "shield"
+        default: "globe"
+        }
+    }
+
     func matches(searchText: String) -> Bool {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return true }
@@ -54,6 +78,12 @@ struct EveCalendarListItem: Identifiable, Hashable {
         }) {
             return true
         }
+        if let ownerKindLabel, ownerKindLabel.localizedCaseInsensitiveContains(query) {
+            return true
+        }
+        if let ownerName, ownerName.localizedCaseInsensitiveContains(query) {
+            return true
+        }
         return false
     }
 
@@ -63,6 +93,23 @@ struct EveCalendarListItem: Identifiable, Hashable {
         case "declined": String(localized: .calendarResponseDeclined)
         case "tentative": String(localized: .calendarResponseTentative)
         default: String(localized: .calendarResponseNotResponded)
+        }
+    }
+
+    static func ownerKindLabel(for raw: String?) -> String? {
+        switch raw?.lowercased() {
+        case "character":
+            String(localized: LocalizedStringResource("Calendar Owner Personal"))
+        case "corporation":
+            String(localized: LocalizedStringResource("Calendar Owner Corporation"))
+        case "alliance":
+            String(localized: LocalizedStringResource("Calendar Owner Alliance"))
+        case "faction":
+            String(localized: LocalizedStringResource("Calendar Owner Faction"))
+        case "eve_server":
+            String(localized: LocalizedStringResource("Calendar Owner EVE"))
+        default:
+            nil
         }
     }
 }
@@ -170,16 +217,17 @@ final class EveCalendarViewModel: ObservableObject {
                 )
                 // Corp/alliance invites often have a stale `event_response` on the list
                 // endpoint; detail is short-cached and matches in-game better.
-                let responsesByEventId = await fetchDetailResponses(
+                let detailsByEventId = await fetchDetailEnrichments(
                     for: summaries,
                     characterId: account.id,
                     accountStore: accountStore
                 )
                 for summary in summaries {
                     guard let date = summary.eventDate, date >= now else { continue }
-                    let canonical = responsesByEventId[summary.event_id] ?? summary.canonicalResponse
+                    let enrichment = detailsByEventId[summary.event_id]
+                    let canonical = enrichment?.response ?? summary.canonicalResponse
                     Log.debug(
-                        "Calendar \(account.name) event \(summary.event_id) list=\(summary.event_response ?? "nil") detail=\(responsesByEventId[summary.event_id] ?? "n/a") → \(canonical)"
+                        "Calendar \(account.name) event \(summary.event_id) list=\(summary.event_response ?? "nil") detail=\(enrichment?.response ?? "n/a") owner=\(enrichment?.ownerType ?? "n/a") → \(canonical)"
                     )
                     let attendee = EveCalendarAttendee(
                         characterId: account.id,
@@ -195,6 +243,11 @@ final class EveCalendarViewModel: ObservableObject {
                                 $0.characterName.localizedCaseInsensitiveCompare($1.characterName) == .orderedAscending
                             }
                         }
+                        // First successful detail wins for owner metadata.
+                        if existing.ownerType == nil, let enrichment {
+                            existing.ownerType = enrichment.ownerType
+                            existing.ownerName = enrichment.ownerName
+                        }
                         byEventId[summary.event_id] = existing
                     } else {
                         let macId = Self.resolveMacCalendarID(
@@ -208,7 +261,9 @@ final class EveCalendarViewModel: ObservableObject {
                             eventDate: date,
                             importance: summary.importance ?? 0,
                             attendees: [attendee],
-                            macCalendarEventID: macId
+                            macCalendarEventID: macId,
+                            ownerType: enrichment?.ownerType,
+                            ownerName: enrichment?.ownerName
                         )
                     }
                 }
@@ -245,12 +300,12 @@ final class EveCalendarViewModel: ObservableObject {
         return map["\(characterId)-\(eventId)"]
     }
 
-    /// Resolves per-event responses via the detail route (better for corp invites).
-    private func fetchDetailResponses(
+    /// Resolves per-event responses + owner via the detail route (better for corp invites).
+    private func fetchDetailEnrichments(
         for summaries: [EveCalendarEventSummary],
         characterId: Int,
         accountStore: CharacterAccountStore
-    ) async -> [Int: String] {
+    ) async -> [Int: EveCalendarDetailEnrichment] {
         let upcoming = summaries.filter { summary in
             guard let date = summary.eventDate else { return false }
             return date >= Date()
@@ -265,7 +320,10 @@ final class EveCalendarViewModel: ObservableObject {
             return [:]
         }
 
-        return await withTaskGroup(of: (Int, String)?.self, returning: [Int: String].self) { group in
+        return await withTaskGroup(
+            of: (Int, EveCalendarDetailEnrichment)?.self,
+            returning: [Int: EveCalendarDetailEnrichment].self
+        ) { group in
             for summary in upcoming {
                 group.addTask {
                     do {
@@ -276,7 +334,14 @@ final class EveCalendarViewModel: ObservableObject {
                                 accessToken: token
                             )
                         )
-                        return (summary.event_id, detail.canonicalResponse)
+                        return (
+                            summary.event_id,
+                            EveCalendarDetailEnrichment(
+                                response: detail.canonicalResponse,
+                                ownerType: detail.owner_type,
+                                ownerName: detail.owner_name
+                            )
+                        )
                     } catch {
                         Log.warning(
                             "Detail response fetch failed for event \(summary.event_id) char \(characterId): \(error)"
@@ -285,7 +350,7 @@ final class EveCalendarViewModel: ObservableObject {
                     }
                 }
             }
-            var results: [Int: String] = [:]
+            var results: [Int: EveCalendarDetailEnrichment] = [:]
             for await item in group {
                 if let item {
                     results[item.0] = item.1

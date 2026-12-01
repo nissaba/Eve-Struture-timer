@@ -400,7 +400,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer le minuteur de renforcement"
+            "value": "Supprimer ce renforcement"
           }
         },
         "hu": {
@@ -455,6 +455,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete reinforcement timer"
+          }
+        }
+      }
+    },
+    "Accessibility ESI Structure Hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strukturverstärkung aus EVE ESI. Schreibgeschützt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renforcement de structure via EVE ESI. Lecture seule."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure reinforcement from EVE ESI. Read-only."
+          }
+        }
+      }
+    },
+    "Accessibility ESI Structure Row %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI-Strukturverstärkung %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renforcement de structure ESI %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI structure reinforcement %@"
+          }
+        }
+      }
+    },
+    "Accessibility ESI Structure Row %@ %@": {
+      "comment": "A label that describes a row in the ESI structure list. The first argument is the name of the structure's solar system. The second argument is the name of the structure.",
+      "isCommentAutoGenerated": true,
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Accessibility ESI Structure Row %1$@ %2$@"
           }
         }
       }
@@ -668,6 +834,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmation"
+          }
+        }
+      }
+    },
+    "Accessibility Hide Calendar %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender für %@ ausblenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer le calendrier de %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide calendar for %@"
           }
         }
       }
@@ -1181,7 +1423,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Double-cliquez pour sélectionner ce minuteur."
+            "value": "Double-cliquez pour sélectionner ce renforcement."
           }
         },
         "hu": {
@@ -1252,7 +1494,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuteur de renforcement %@"
+            "value": "Renforcement %@"
           }
         },
         "hu": {
@@ -1307,6 +1549,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reinforcement timer %@"
+          }
+        }
+      }
+    },
+    "Accessibility Remove Character %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
           }
         }
       }
@@ -1666,6 +1984,82 @@
         }
       }
     },
+    "Accessibility Show Calendar %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender für %@ anzeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le calendrier de %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calendar for %@"
+          }
+        }
+      }
+    },
     "Add Character": {
       "extractionState": "manual",
       "localizations": {
@@ -1761,7 +2155,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter un événement"
+            "value": "Ajouter un renforcement"
           }
         },
         "hu": {
@@ -2124,6 +2518,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Also remove from calendar?"
+          }
+        }
+      }
+    },
+    "Attack": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angriff"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attaque"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attack"
           }
         }
       }
@@ -2702,6 +3172,82 @@
         }
       }
     },
+    "Characters": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charaktere"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnages"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        }
+      }
+    },
     "Close": {
       "extractionState": "manual",
       "localizations": {
@@ -3263,7 +3809,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer l'événement"
+            "value": "Supprimer le renforcement"
           }
         },
         "hu": {
@@ -3340,7 +3886,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer le minuteur seulement"
+            "value": "Supprimer le renforcement seulement"
           }
         },
         "hu": {
@@ -3724,7 +4270,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modifier l'événement"
+            "value": "Modifier le renforcement"
           }
         },
         "hu": {
@@ -4026,6 +4572,83 @@
         }
       }
     },
+    "ESI": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESI"
+          }
+        }
+      }
+    },
     "ESI Login": {
       "extractionState": "manual",
       "localizations": {
@@ -4099,6 +4722,237 @@
           "stringUnit": {
             "state": "translated",
             "value": "ESI Login"
+          }
+        }
+      }
+    },
+    "ESI Structure Fallback Name %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Struktur %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure %lld"
+          }
+        }
+      }
+    },
+    "ESI Structures Partial Failure %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte Körperschaftsstrukturen nicht laden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas pu charger les structures de corporation."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn’t load corporation structures."
+          }
+        }
+      }
+    },
+    "ESI System Fallback Name %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Système nº%lld"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System #%lld"
           }
         }
       }
@@ -4867,6 +5721,83 @@
         }
       }
     },
+    "Failed to Load ESI Structures For %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körperschaftsstrukturen für %@ konnten nicht geladen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les structures de corporation pour %@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load corporation structures for %@."
+          }
+        }
+      }
+    },
     "Failed to Load EVE Calendar For %@": {
       "extractionState": "manual",
       "localizations": {
@@ -5039,7 +5970,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisez le bouton calendrier d’une ligne pour ajouter ou retirer un rappel EventKit pour ce minuteur ou événement EVE."
+            "value": "Utilisez le bouton calendrier d’une ligne pour ajouter ou retirer un rappel EventKit pour cette sortie de renforcement ou cet événement EVE."
           }
         },
         "hu": {
@@ -5335,73 +6266,73 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Timer bearbeiten · ⌘F Mac-Kalender hinzufügen/entfernen · ⌘G Löschen · ⌘L Charakter hinzufügen (ESI) · ⌘? Hilfe. Funktioniert mit VoiceOver und voller Tastaturbedienung; Bewegung reduzieren für Banner und Listenauswahl beachten."
+            "value": "⌘E Timer bearbeiten · ⌘F Mac-Kalender hinzufügen/entfernen · ⌘G Löschen · ⌘Z Timer-Löschung rückgängig machen · ⌘L Charakter hinzufügen (ESI) · ⌘? Hilfe. Funktioniert mit VoiceOver und voller Tastaturbedienung; Bewegung reduzieren für Banner und Listenauswahl beachten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Modifier le minuteur · ⌘F Ajouter/retirer calendrier Mac · ⌘G Supprimer · ⌘L Ajouter un personnage (ESI) · ⌘? Aide. Compatible VoiceOver et accès complet au clavier ; Respecter mouvement réduit pour les bannières et la sélection."
+            "value": "⌘E Modifier le renforcement · ⌘F Ajouter/retirer calendrier Mac · ⌘G Supprimer · ⌘Z Annuler la suppression · ⌘L Ajouter un personnage (ESI) · ⌘? Aide. Compatible VoiceOver et accès complet au clavier ; Respecter mouvement réduit pour les bannières et la sélection."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
+            "value": "⌘E Edit selected timer · ⌘F Add/remove Mac Calendar · ⌘G Delete · ⌘Z Undo delete timer · ⌘L Add character (ESI) · ⌘? Help. Works with VoiceOver and Full Keyboard Access; honor Reduce Motion for banners and list selection."
           }
         }
       }
@@ -5495,13 +6426,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create a timer when a structure enters reinforcement. Track local and EVE (UTC) times, then add a reminder to Mac Calendar."
+            "value": "When a structure enters reinforcement, create a timer to track the countdown until it leaves (local and EVE/UTC time), then add a Mac Calendar reminder."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créez un minuteur quand une structure entre en renforcement. Suivez les heures locales et EVE (UTC), puis ajoutez un rappel au calendrier Mac."
+            "value": "Quand une structure entre en renforcement, enregistrez la sortie prévue. L’app calcule la date et l’heure (locale et EVE/UTC) à partir du compte à rebours du jeu, puis vous pouvez ajouter un rappel au calendrier Mac."
           }
         },
         "hu": {
@@ -5578,7 +6509,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuteurs de renforcement"
+            "value": "Renforcements"
           }
         },
         "hu": {
@@ -6117,7 +7048,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuteur défensif"
+            "value": "Défense"
           }
         },
         "hu": {
@@ -6869,6 +7800,158 @@
         }
       }
     },
+    "No Characters Connected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Charaktere verbunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun personnage connecté"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Characters Connected"
+          }
+        }
+      }
+    },
+    "No Characters Connected Message": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügen Sie einen EVE-Charakter hinzu, um persönliche und Corp-Kalenderereignisse anzuzeigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un personnage EVE pour afficher les événements calendrier perso et corp."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an EVE character to show corp and personal calendar events."
+          }
+        }
+      }
+    },
     "No Default Calendar Available": {
       "extractionState": "manual",
       "localizations": {
@@ -7254,6 +8337,158 @@
         }
       }
     },
+    "No Matching Reinforcement Timers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine passenden Timer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun renforcement correspondant"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Timers"
+          }
+        }
+      }
+    },
+    "No Matching Reinforcement Timers Message": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versuchen Sie einen anderen Systemnamen oder Standort."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayez un autre système ou un autre emplacement."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different system name or location."
+          }
+        }
+      }
+    },
     "No Reinforcement Timers": {
       "extractionState": "manual",
       "localizations": {
@@ -7272,7 +8507,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun minuteur de renforcement"
+            "value": "Aucun renforcement"
           }
         },
         "hu": {
@@ -7343,13 +8578,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a structure reinforcement to track when it leaves reinforced mode."
+            "value": "Add a timer when a structure enters reinforcement to track the countdown until it leaves."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez un renforcement de structure pour suivre la fin du mode renforcé."
+            "value": "Ajoutez une sortie de renforcement quand une structure est renforcée : l’app en déduit la date et l’heure de sortie."
           }
         },
         "hu": {
@@ -8024,6 +9259,82 @@
         }
       }
     },
+    "Remove Character Confirm %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ von diesem Mac entfernen? Die Kalendersynchronisierung für diesen Charakter wird beendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer %@ de ce Mac ? La synchro calendrier pour ce personnage s’arrêtera."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from this Mac? Calendar sync for this character will stop."
+          }
+        }
+      }
+    },
     "Remove from Calendar": {
       "extractionState": "manual",
       "localizations": {
@@ -8517,6 +9828,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜尋事件"
+          }
+        }
+      }
+    },
+    "Search Reinforcement Timers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer suchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des renforcements"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Timers"
           }
         }
       }
@@ -9078,7 +10465,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuteur supprimé"
+            "value": "Renforcement supprimé"
           }
         },
         "hu": {
@@ -9155,7 +10542,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuteur enregistré"
+            "value": "Renforcement enregistré"
           }
         },
         "hu": {
@@ -9445,6 +10832,310 @@
         }
       }
     },
+    "Tip Connect ESI Message": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melden Sie sich mit Eve ESI an, um Charakter-/Corp-Kalenderereignisse zu sehen, zuzusagen und mit dem Mac-Kalender zu synchronisieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous avec Eve ESI pour voir les événements calendrier perso/corp, répondre aux invitations et les synchroniser avec le calendrier Mac."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+          }
+        }
+      }
+    },
+    "Tip Connect ESI Title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE-Charakter verbinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez un personnage EVE"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an EVE character"
+          }
+        }
+      }
+    },
+    "Tip Create Timer Message": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn eine Struktur in den Verstärkungsmodus geht, fügen Sie sie hier hinzu, um lokale und EVE-Zeit zu verfolgen — und behalten Sie eine Mac-Kalendererinnerung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track the countdown (local and EVE time) — then keep a Mac Calendar reminder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand une structure est renforcée, ajoutez-la ici : l’app calcule la date de sortie (locale et EVE) à partir du compte à rebours — puis vous pouvez garder un rappel dans le calendrier Mac."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+          }
+        }
+      }
+    },
+    "Tip Create Timer Title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersten Timer erstellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez votre premier renforcement"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first timer"
+          }
+        }
+      }
+    },
     "Track when structures leave reinforcement, and keep a reminder in your calendar.": {
       "extractionState": "manual",
       "localizations": {
@@ -9518,6 +11209,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "追蹤建築結束強化的時間，並在日曆中保留提醒。"
+          }
+        }
+      }
+    },
+    "Undo Delete Timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer-Löschung rückgängig machen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler la suppression du renforcement"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Delete Timer"
           }
         }
       }
@@ -9771,7 +11538,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter un minuteur"
+            "value": "Ajouter un renforcement"
           }
         },
         "hu": {
@@ -9848,7 +11615,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suivez les renforcements de structures et gardez des rappels dans le calendrier Mac. Connectez des personnages EVE à tout moment via le menu Eve ESI."
+            "value": "Suivez les sorties de renforcement de vos structures et gardez des rappels dans le calendrier Mac. Connectez des personnages EVE à tout moment via le menu Eve ESI."
           }
         },
         "hu": {
@@ -10061,306 +11828,464 @@
         }
       }
     },
-    "Tip Create Timer Title": {
+    "Calendar Owner Personal": {
+      "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persönlich"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créez votre premier minuteur"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ersten Timer erstellen"
+            "value": "Personnel"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create your first timer"
+            "value": "Personal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal"
           }
         }
       }
     },
-    "Tip Create Timer Message": {
+    "Calendar Owner Corporation": {
+      "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corporation"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand une structure entre en renforcement, ajoutez-la ici pour suivre l’heure locale et EVE — puis gardez un rappel dans le calendrier Mac."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn eine Struktur in den Verstärkungsmodus geht, fügen Sie sie hier hinzu, um lokale und EVE-Zeit zu verfolgen — und behalten Sie eine Mac-Kalendererinnerung."
+            "value": "Corporation"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a structure enters reinforcement, add it here to track local and EVE time — then keep a Mac Calendar reminder."
+            "value": "Corporation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corporation"
           }
         }
       }
     },
-    "Tip Connect ESI Title": {
+    "Calendar Owner Alliance": {
+      "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allianz"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connectez un personnage EVE"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EVE-Charakter verbinden"
+            "value": "Alliance"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an EVE character"
+            "value": "Alliance"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alliance"
           }
         }
       }
     },
-    "Tip Connect ESI Message": {
+    "Calendar Owner Faction": {
+      "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fraktion"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connectez-vous avec Eve ESI pour voir les événements calendrier perso/corp, répondre aux invitations et les synchroniser avec le calendrier Mac."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melden Sie sich mit Eve ESI an, um Charakter-/Corp-Kalenderereignisse zu sehen, zuzusagen und mit dem Mac-Kalender zu synchronisieren."
+            "value": "Faction"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with Eve ESI to see corp and character calendar events, RSVP, and sync them to Mac Calendar."
+            "value": "Faction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faction"
+          }
+        }
+      }
+    },
+    "Calendar Owner EVE": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVE"
+          }
+        }
+      }
+    },
+    "Accessibility Calendar Owner %@, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
           }
         }
       }

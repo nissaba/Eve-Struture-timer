@@ -96,6 +96,18 @@ public class ReinforcementTimeEvent: Identifiable {
     public var isPastDue: Bool {
         return remainingTime < 0
     }
+
+    /// Case-insensitive match for the timers search field (system, location, defence/attack).
+    func matches(searchText: String) -> Bool {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return true }
+        if systemName.localizedCaseInsensitiveContains(query) { return true }
+        if let locationInfo, locationInfo.localizedCaseInsensitiveContains(query) { return true }
+        let kind = isDefence
+            ? String(localized: .isDefenceTimer)
+            : String(localized: String.LocalizationValue("Attack"))
+        return kind.localizedCaseInsensitiveContains(query)
+    }
     
     /// Requests access and attempts to add the reinforcement event to the user's calendar.
     ///

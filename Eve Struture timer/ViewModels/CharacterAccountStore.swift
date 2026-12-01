@@ -3,6 +3,7 @@
 //  Eve Struture timer
 //
 
+import AuthenticationServices
 import Foundation
 import SwiftData
 import EazyRestClient
@@ -50,14 +51,41 @@ final class CharacterAccountStore: ObservableObject {
             sortBy: [SortDescriptor(\.addedAt, order: .forward)]
         )
         let rows = (try? modelContext.fetch(descriptor)) ?? []
+        var needsPortraitBackfill = false
+        for row in rows where row.portraitURL == nil {
+            row.portraitURL = EveImageServer.characterPortraitURL(characterId: row.id)
+            needsPortraitBackfill = true
+        }
+        if needsPortraitBackfill {
+            try? modelContext.save()
+        }
         accounts = rows.map {
             CharacterAccountSnapshot(
                 id: $0.id,
                 name: $0.name,
+                portraitURL: $0.portraitURL,
+                corporationID: $0.corporationID,
                 isCalendarVisible: $0.isCalendarVisible,
                 hasStructureAccess: $0.hasStructureAccess
             )
         }
+    }
+
+    /// Updates cached Station Manager / Director flag (e.g. after a 403 on structures).
+    func setStructureAccess(_ hasAccess: Bool, for characterId: Int) {
+        guard let character = fetchCharacter(id: characterId) else { return }
+        guard character.hasStructureAccess != hasAccess else { return }
+        character.hasStructureAccess = hasAccess
+        saveContext()
+        reloadAccounts()
+    }
+
+    /// Returns a persisted corporation id, fetching from ESI when missing.
+    func ensureCorporationID(for characterId: Int) async throws -> Int {
+        if let existing = fetchCharacter(id: characterId)?.corporationID {
+            return existing
+        }
+        return try await refreshCorporationInfo(for: characterId)
     }
 
     func accessToken(for characterId: Int) -> String? {
@@ -119,11 +147,32 @@ final class CharacterAccountStore: ObservableObject {
                         Log.error("Failed to complete SSO: \(error)")
                     }
                 case .failure(let error):
-                    self.loginError = error
-                    Log.error("Login failed: \(error)")
+                    // User dismissed the SSO sheet — not a sticky menu error.
+                    if Self.isUserCancellation(error) {
+                        self.loginError = nil
+                        Log.info("SSO cancelled by user")
+                    } else {
+                        self.loginError = error
+                        Log.error("Login failed: \(error)")
+                    }
                 }
             }
         }
+    }
+
+    /// Clears a presented SSO error after the UI has shown it (alert / banner).
+    func clearLoginError() {
+        loginError = nil
+    }
+
+    private static func isUserCancellation(_ error: Error) -> Bool {
+        if let oauth = error as? EveOAuth2Error,
+           case .authenticationFailed(let underlying) = oauth {
+            return isUserCancellation(underlying)
+        }
+        let ns = error as NSError
+        return ns.domain == ASWebAuthenticationSessionError.errorDomain
+            && ns.code == ASWebAuthenticationSessionError.canceledLogin.rawValue
     }
 
     func refreshAccessToken(for characterId: Int) async throws -> String {
@@ -179,6 +228,7 @@ final class CharacterAccountStore: ObservableObject {
             let placeholder = CharacterData(
                 id: legacy.characterId,
                 name: "Character \(legacy.characterId)",
+                portraitURL: EveImageServer.characterPortraitURL(characterId: legacy.characterId),
                 isCalendarVisible: true
             )
             modelContext.insert(placeholder)
@@ -188,6 +238,7 @@ final class CharacterAccountStore: ObservableObject {
             if let info = try? await verifyCharacter(accessToken: legacy.accessToken) {
                 if let character = fetchCharacter(id: info.id) {
                     character.name = info.name
+                    character.portraitURL = EveImageServer.characterPortraitURL(characterId: info.id)
                     saveContext()
                     reloadAccounts()
                 }
@@ -204,12 +255,15 @@ final class CharacterAccountStore: ObservableObject {
             characterId: info.id
         )
 
+        let portrait = EveImageServer.characterPortraitURL(characterId: info.id)
         if let existing = fetchCharacter(id: info.id) {
             existing.name = info.name
+            existing.portraitURL = portrait
         } else {
             let character = CharacterData(
                 id: info.id,
                 name: info.name,
+                portraitURL: portrait,
                 isCalendarVisible: true
             )
             modelContext.insert(character)
@@ -232,13 +286,20 @@ final class CharacterAccountStore: ObservableObject {
     }
 
     private func refreshStructureAccess(for characterId: Int) async {
-        guard let token = tokenStore.accessToken(for: characterId) else { return }
+        guard tokenStore.accessToken(for: characterId) != nil else { return }
         isCheckingStructureAccess = true
         defer { isCheckingStructureAccess = false }
         do {
-            let roleResponse = try await Self.esiClient.send(
-                CorporationRoleRequest(characterId: characterId, accessToken: token)
-            )
+            _ = try await refreshCorporationInfo(for: characterId)
+        } catch {
+            Log.error("Failed to fetch corporation info for \(characterId): \(error)")
+        }
+        do {
+            let roleResponse = try await withValidAccessToken(characterId: characterId) { token in
+                try await Self.esiClient.send(
+                    CorporationRoleRequest(characterId: characterId, accessToken: token)
+                )
+            }
             let required: Set<String> = ["Station_Manager", "Director"]
             let hasAccess = !required.isDisjoint(with: roleResponse.allRoles)
             if let character = fetchCharacter(id: characterId) {
@@ -247,8 +308,68 @@ final class CharacterAccountStore: ObservableObject {
                 reloadAccounts()
             }
         } catch {
-            Log.error("Failed to fetch corporation roles for \(characterId): \(error)")
+            if Self.isForbidden(error) {
+                setStructureAccess(false, for: characterId)
+                Log.info("No structure roles for \(characterId) (403)")
+            } else {
+                Log.error("Failed to fetch corporation roles for \(characterId): \(error)")
+            }
         }
+    }
+
+    @discardableResult
+    private func refreshCorporationInfo(for characterId: Int) async throws -> Int {
+        let info = try await withValidAccessToken(characterId: characterId) { token in
+            try await Self.esiClient.send(
+                CharacterPublicInfoRequest(characterId: characterId, accessToken: token)
+            )
+        }
+        if let character = fetchCharacter(id: characterId) {
+            character.corporationID = info.corporation_id
+            if let name = info.name, !name.isEmpty {
+                character.name = name
+            }
+            character.allianceID = info.alliance_id
+            saveContext()
+            reloadAccounts()
+        }
+        return info.corporation_id
+    }
+
+    /// Runs an ESI call; on 401 refreshes that character's token once and retries.
+    private func withValidAccessToken<T>(
+        characterId: Int,
+        operation: (String) async throws -> T
+    ) async throws -> T {
+        guard let token = tokenStore.accessToken(for: characterId) else {
+            throw NSError(
+                domain: "CharacterAccountStore",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Missing access token"]
+            )
+        }
+        do {
+            return try await operation(token)
+        } catch {
+            guard Self.isUnauthorized(error) else { throw error }
+            Log.info("Access token expired for \(characterId); refreshing and retrying")
+            let newToken = try await refreshAccessToken(for: characterId)
+            return try await operation(newToken)
+        }
+    }
+
+    private static func isUnauthorized(_ error: Error) -> Bool {
+        if case EazyRestError.serverError(let code) = error {
+            return code == 401
+        }
+        return false
+    }
+
+    private static func isForbidden(_ error: Error) -> Bool {
+        if case EazyRestError.serverError(let code) = error {
+            return code == 403
+        }
+        return false
     }
 
     private func fetchCharacter(id: Int) -> CharacterData? {

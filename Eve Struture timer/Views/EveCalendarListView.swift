@@ -23,14 +23,6 @@ struct EveCalendarListView: View {
             .navigationTitle(.eveCalendar)
             .searchable(text: $searchText, prompt: Text(.searchEveCalendar))
             .toolbar {
-                if FeatureFlags.eveOnlineSSO {
-                    ToolbarItem(placement: .automatic) {
-                        EveESIToolbarMenu()
-                    }
-                }
-                ToolbarItem(placement: .automatic) {
-                    characterFilterMenu
-                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         scheduleReload()
@@ -47,23 +39,6 @@ struct EveCalendarListView: View {
         }
     }
 
-    private var characterFilterMenu: some View {
-        Menu {
-            if accountStore.accounts.isEmpty {
-                Text(.signInToViewEveCalendar)
-            } else {
-                ForEach(accountStore.accounts) { account in
-                    Toggle(isOn: calendarVisibilityBinding(for: account)) {
-                        Text(account.name)
-                    }
-                }
-            }
-        } label: {
-            Label(.calendarsFilter, systemImage: "line.3.horizontal.decrease.circle")
-        }
-        .disabled(!FeatureFlags.eveOnlineSSO)
-    }
-
     @ViewBuilder
     private var content: some View {
         if !FeatureFlags.eveOnlineSSO {
@@ -77,20 +52,12 @@ struct EveCalendarListView: View {
                 Label(.signInToViewEveCalendar, systemImage: "person.crop.circle.badge.plus")
             } description: {
                 Text(.signInToViewEveCalendarMessage)
-            } actions: {
-                Button(.addCharacter) {
-                    accountStore.addCharacter()
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(accountStore.isLoggingIn)
             }
         } else if accountStore.visibleCalendarAccounts.isEmpty {
             ContentUnavailableView {
-                Label(.noVisibleEveCalendars, systemImage: "line.3.horizontal.decrease.circle")
+                Label(.noVisibleEveCalendars, systemImage: "eye.slash")
             } description: {
                 Text(.noVisibleEveCalendarsMessage)
-            } actions: {
-                characterFilterMenu
             }
         } else if viewModel.isLoading && viewModel.events.isEmpty {
             ProgressView()
@@ -172,16 +139,6 @@ struct EveCalendarListView: View {
         accountStore.accounts
             .map { "\($0.id):\($0.isCalendarVisible)" }
             .joined(separator: "|")
-    }
-
-    private func calendarVisibilityBinding(for account: CharacterAccountSnapshot) -> Binding<Bool> {
-        Binding(
-            get: {
-                accountStore.accounts.first(where: { $0.id == account.id })?.isCalendarVisible
-                    ?? account.isCalendarVisible
-            },
-            set: { accountStore.setCalendarVisible($0, for: account.id) }
-        )
     }
 
     /// Cancels any in-flight reload so adding a character cannot race token refresh.

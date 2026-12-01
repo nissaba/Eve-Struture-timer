@@ -7,23 +7,58 @@ struct EventList: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject var selectionModel: SelectionModel
     @EnvironmentObject private var userFeedback: UserFeedback
+    @EnvironmentObject private var reinforcementUndo: ReinforcementUndoSupport
     @EnvironmentObject private var accountStore: CharacterAccountStore
+    @StateObject private var structureViewModel = StructureReinforcementViewModel()
     @State private var listedEvents: [ReinforcementTimeEvent] = []
     @State private var formSession = UUID()
     @Environment(\.colorScheme) var colorScheme
     @State private var now = Date()
     @State private var selected: ReinforcementTimeEvent? = nil
+    @State private var selectedESIID: Int64? = nil
     @State private var showForm = false
     @State private var deleteRequested = false
     @State private var showErrorAlert = false
     @State private var errorMessage: String? = nil
     @State private var eventPendingDelete: ReinforcementTimeEvent? = nil
     @State private var showDeleteDialog = false
+    @State private var searchText = ""
+    @State private var reloadTask: Task<Void, Never>?
     private let createTimerTip = CreateTimerTip()
-    private let connectESITip = ConnectESITip()
+
+    private var mergedEntries: [ReinforcementListEntry] {
+        let manuals = listedEvents.map { ReinforcementListEntry.manual($0) }
+        let esi = structureViewModel.structures.map { ReinforcementListEntry.esi($0) }
+        return (manuals + esi).sorted { $0.dueDate < $1.dueDate }
+    }
+
+    private var filteredEntries: [ReinforcementListEntry] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return mergedEntries }
+        return mergedEntries.filter { $0.matches(searchText: query) }
+    }
+
+    private var hasAnyContent: Bool {
+        !listedEvents.isEmpty || !structureViewModel.structures.isEmpty
+    }
+
+    private var accountVisibilityKey: String {
+        accountStore.accounts
+            .map { "\($0.id):\($0.isCalendarVisible):\($0.hasStructureAccess):\($0.corporationID ?? 0)" }
+            .joined(separator: "|")
+    }
 
     private func deleteEvent(_ event: ReinforcementTimeEvent) {
         let name = event.systemName
+        let draft = EventDraft(
+            editingID: nil,
+            systemName: event.systemName,
+            location: event.locationInfo ?? "",
+            startDate: event.createdDate,
+            timeInterval: event.dueDate.timeIntervalSince(event.createdDate),
+            isDefence: event.isDefence
+        )
+        reinforcementUndo.registerDeletedTimer(draft)
         context.deleteEvent(event)
         if selected == event {
             selected = nil
@@ -44,6 +79,19 @@ struct EventList: View {
         listedEvents = context.fetchEvents()
     }
 
+    private func scheduleStructureReload() {
+        reloadTask?.cancel()
+        reloadTask = Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            await structureViewModel.refresh(using: accountStore)
+        }
+    }
+
+    private func reloadStructuresNow() async {
+        await structureViewModel.refresh(using: accountStore)
+    }
+
     private func presentForm() {
         formSession = UUID()
         showForm = true
@@ -62,46 +110,27 @@ struct EventList: View {
         NavigationStack {
             ZStack {
                 AppBackground()
-                if listedEvents.isEmpty {
-                    ContentUnavailableView {
-                        Label(.noReinforcementTimers, systemImage: "shield.lefthalf.filled")
-                    } description: {
-                        Text(.noReinforcementTimersMessage)
-                    } actions: {
-                        Button(.addEvent) {
-                            selected = nil
-                            presentForm()
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                } else {
-                    ScrollView {
-                        GlassEffectContainer(spacing: DSSpacing.listStack) {
-                            LazyVStack(spacing: DSSpacing.listStack) {
-                                ForEach(listedEvents, id: \.persistentModelID) { event in
-                                    eventCell(for: event)
-                                }
-                            }
-                        }
-                        .padding(DSSpacing.listPadding)
-                    }
-                }
+                content
             }
             .navigationTitle(.reinforcementTimers)
+            .searchable(
+                text: $searchText,
+                prompt: Text(LocalizedStringResource("Search Reinforcement Timers"))
+            )
             .toolbar {
-                if FeatureFlags.eveOnlineSSO {
-                    ToolbarItem(placement: .automatic) {
-                        EveESIToolbarMenu()
-                            .popoverTip(connectESITip, arrowEdge: .top) { action in
-                                if action.id == "add-character" {
-                                    accountStore.addCharacter()
-                                }
-                            }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        scheduleStructureReload()
+                    } label: {
+                        Label(.refresh, systemImage: "arrow.clockwise")
                     }
+                    .disabled(structureViewModel.isLoading)
+                    .accessibilityHint(Text(.accessibilityPullToRefresh))
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         selected = nil
+                        selectedESIID = nil
                         presentForm()
                     } label: {
                         Label(.addEvent, systemImage: "plus")
@@ -109,6 +138,7 @@ struct EventList: View {
                     .popoverTip(createTimerTip, arrowEdge: .top) { action in
                         if action.id == "add-timer" {
                             selected = nil
+                            selectedESIID = nil
                             presentForm()
                         }
                     }
@@ -128,19 +158,17 @@ struct EventList: View {
                 requestDelete(event)
                 deleteRequested = false
             }
-            .onChange(of: accountStore.hasAnyAccount) { _, hasAccount in
-                ConnectESITip.hasESIAccount = hasAccount
-                if hasAccount {
-                    connectESITip.invalidate(reason: .actionPerformed)
-                }
-            }
-            .task {
+            .onAppear {
                 selectionModel.persistence = context
                 reloadEvents()
-                ConnectESITip.hasESIAccount = accountStore.hasAnyAccount
-                if FeatureFlags.eveOnlineSSO {
-                    await ConnectESITip.timersOpened.donate()
+            }
+            .onChange(of: reinforcementUndo.canUndoDelete) { _, canUndo in
+                if !canUndo {
+                    reloadEvents()
                 }
+            }
+            .task(id: accountVisibilityKey) {
+                scheduleStructureReload()
             }
         }
         .focusedSceneValue(\.selectedEvent, $selected)
@@ -190,20 +218,109 @@ struct EventList: View {
     }
 
     @ViewBuilder
+    private var content: some View {
+        if !hasAnyContent {
+            if structureViewModel.isLoading {
+                ProgressView()
+                    .controlSize(.large)
+            } else if let esiError = structureViewModel.errorMessage {
+                MacPullToRefresh(onRefresh: reloadStructuresNow) {
+                    ContentUnavailableView {
+                        Label(.error, systemImage: "exclamationmark.triangle")
+                    } description: {
+                        Text(esiError)
+                    } actions: {
+                        Button(.refresh) {
+                            scheduleStructureReload()
+                        }
+                        Button(.addEvent) {
+                            selected = nil
+                            presentForm()
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 320)
+                    .padding()
+                }
+            } else {
+                ContentUnavailableView {
+                    Label(.noReinforcementTimers, systemImage: "shield.lefthalf.filled")
+                } description: {
+                    Text(.noReinforcementTimersMessage)
+                } actions: {
+                    Button(.addEvent) {
+                        selected = nil
+                        presentForm()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+        } else if filteredEntries.isEmpty {
+            ContentUnavailableView {
+                Label {
+                    Text(LocalizedStringResource("No Matching Reinforcement Timers"))
+                } icon: {
+                    Image(systemName: "magnifyingglass")
+                }
+            } description: {
+                Text(LocalizedStringResource("No Matching Reinforcement Timers Message"))
+            }
+        } else {
+            MacPullToRefresh(onRefresh: {
+                reloadEvents()
+                await reloadStructuresNow()
+            }) {
+                GlassEffectContainer(spacing: DSSpacing.listStack) {
+                    LazyVStack(spacing: DSSpacing.listStack) {
+                        if let banner = structureViewModel.errorMessage
+                            ?? structureViewModel.partialFailureMessage
+                        {
+                            Text(banner)
+                                .font(DSTypography.rowMeta)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, DSSpacing.xs)
+                        }
+                        ForEach(filteredEntries) { entry in
+                            switch entry {
+                            case .manual(let event):
+                                eventCell(for: event)
+                            case .esi(let item):
+                                ESIStructureRow(
+                                    item: item,
+                                    isSelected: selectedESIID == item.structureId,
+                                    onSelect: {
+                                        selected = nil
+                                        selectedESIID = item.structureId
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                .padding(DSSpacing.listPadding)
+            }
+        }
+    }
+
+    @ViewBuilder
     private func eventCell(for event: ReinforcementTimeEvent) -> some View {
         EventRow(event: event, selectedEvent: $selected) {
             requestDelete(event)
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            selectedESIID = nil
             selected = event
         }
         .onTapGesture(count: 2) {
+            selectedESIID = nil
             selected = event
             presentForm()
         }
         .contextMenu {
             Button {
+                selectedESIID = nil
                 selected = event
                 presentForm()
             } label: {
@@ -274,5 +391,6 @@ extension ReinforcementTimeEvent {
         .modelContainer(container)
         .environmentObject(SelectionModel())
         .environmentObject(UserFeedback())
+        .environmentObject(ReinforcementUndoSupport())
         .environmentObject(CharacterAccountStore(modelContext: container.mainContext))
 }
