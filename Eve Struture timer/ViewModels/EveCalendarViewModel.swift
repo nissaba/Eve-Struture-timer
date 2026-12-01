@@ -20,6 +20,8 @@ struct EveCalendarDetailEnrichment: Hashable {
     let response: String
     let ownerType: String
     let ownerName: String
+    let durationMinutes: Int
+    let text: String
 }
 
 /// Row model for the EVE character calendar list (deduplicated by `eventId`).
@@ -33,6 +35,10 @@ struct EveCalendarListItem: Identifiable, Hashable {
     /// ESI `owner_type` from detail (`character`, `corporation`, `alliance`, …).
     var ownerType: String?
     var ownerName: String?
+    /// Duration in minutes from ESI detail.
+    var durationMinutes: Int?
+    /// Raw ESI `text` (may contain HTML).
+    var text: String?
 
     var id: Int { eventId }
 
@@ -52,6 +58,17 @@ struct EveCalendarListItem: Identifiable, Hashable {
         attendees.map(\.characterName).joined(separator: ", ")
     }
 
+    var endDate: Date? {
+        guard let durationMinutes else { return nil }
+        return eventDate.addingTimeInterval(TimeInterval(durationMinutes * 60))
+    }
+
+    /// Plain-text description for detail UI and search.
+    var plainDescription: String {
+        guard let text else { return "" }
+        return EveCalendarHTML.strip(text).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// Localized kind label for the owner type badge, if known.
     var ownerKindLabel: String? {
         Self.ownerKindLabel(for: ownerType)
@@ -64,6 +81,42 @@ struct EveCalendarListItem: Identifiable, Hashable {
         case "alliance": "shield"
         default: "globe"
         }
+    }
+
+    /// Compact list summary, e.g. "3 characters · 2 accepted".
+    var attendeeSummaryLabel: String {
+        let count = attendees.count
+        let charactersPart = String(
+            localized: LocalizedStringResource("Calendar Characters Count \(count)")
+        )
+        guard count > 0 else { return charactersPart }
+
+        var parts: [String] = [charactersPart]
+        let accepted = attendees.filter { $0.response == "accepted" }.count
+        let tentative = attendees.filter { $0.response == "tentative" }.count
+        let declined = attendees.filter { $0.response == "declined" }.count
+        let pending = attendees.filter { $0.response == "not_responded" }.count
+        if accepted > 0 {
+            parts.append(
+                String(localized: LocalizedStringResource("Calendar Accepted Count \(accepted)"))
+            )
+        }
+        if tentative > 0 {
+            parts.append(
+                String(localized: LocalizedStringResource("Calendar Tentative Count \(tentative)"))
+            )
+        }
+        if declined > 0 {
+            parts.append(
+                String(localized: LocalizedStringResource("Calendar Declined Count \(declined)"))
+            )
+        }
+        if pending > 0 {
+            parts.append(
+                String(localized: LocalizedStringResource("Calendar Pending Count \(pending)"))
+            )
+        }
+        return parts.joined(separator: " · ")
     }
 
     func matches(searchText: String) -> Bool {
@@ -82,6 +135,9 @@ struct EveCalendarListItem: Identifiable, Hashable {
             return true
         }
         if let ownerName, ownerName.localizedCaseInsensitiveContains(query) {
+            return true
+        }
+        if plainDescription.localizedCaseInsensitiveContains(query) {
             return true
         }
         return false
@@ -111,6 +167,33 @@ struct EveCalendarListItem: Identifiable, Hashable {
         default:
             nil
         }
+    }
+
+    mutating func applyEnrichment(_ enrichment: EveCalendarDetailEnrichment) {
+        if ownerType == nil {
+            ownerType = enrichment.ownerType
+            ownerName = enrichment.ownerName
+        }
+        if durationMinutes == nil {
+            durationMinutes = enrichment.durationMinutes
+        }
+        if text == nil {
+            text = enrichment.text
+        }
+    }
+}
+
+enum EveCalendarHTML {
+    static func strip(_ string: String) -> String {
+        string
+            .replacingOccurrences(of: "<br>", with: "\n", options: .caseInsensitive)
+            .replacingOccurrences(of: "<br/>", with: "\n", options: .caseInsensitive)
+            .replacingOccurrences(of: "<br />", with: "\n", options: .caseInsensitive)
+            .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "&nbsp;", with: " ")
+            .replacingOccurrences(of: "&amp;", with: "&")
+            .replacingOccurrences(of: "&lt;", with: "<")
+            .replacingOccurrences(of: "&gt;", with: ">")
     }
 }
 
@@ -243,10 +326,8 @@ final class EveCalendarViewModel: ObservableObject {
                                 $0.characterName.localizedCaseInsensitiveCompare($1.characterName) == .orderedAscending
                             }
                         }
-                        // First successful detail wins for owner metadata.
-                        if existing.ownerType == nil, let enrichment {
-                            existing.ownerType = enrichment.ownerType
-                            existing.ownerName = enrichment.ownerName
+                        if let enrichment {
+                            existing.applyEnrichment(enrichment)
                         }
                         byEventId[summary.event_id] = existing
                     } else {
@@ -263,7 +344,9 @@ final class EveCalendarViewModel: ObservableObject {
                             attendees: [attendee],
                             macCalendarEventID: macId,
                             ownerType: enrichment?.ownerType,
-                            ownerName: enrichment?.ownerName
+                            ownerName: enrichment?.ownerName,
+                            durationMinutes: enrichment?.durationMinutes,
+                            text: enrichment?.text
                         )
                     }
                 }
@@ -339,7 +422,9 @@ final class EveCalendarViewModel: ObservableObject {
                             EveCalendarDetailEnrichment(
                                 response: detail.canonicalResponse,
                                 ownerType: detail.owner_type,
-                                ownerName: detail.owner_name
+                                ownerName: detail.owner_name,
+                                durationMinutes: detail.duration,
+                                text: detail.text
                             )
                         )
                     } catch {
@@ -600,22 +685,11 @@ final class EveCalendarViewModel: ObservableObject {
         var parts: [String] = []
         parts.append("Characters: \(characterNames)")
         parts.append("Owner: \(detail.owner_name) (\(detail.owner_type))")
-        let cleaned = stripHTML(detail.text).trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleaned = EveCalendarHTML.strip(detail.text)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         if !cleaned.isEmpty {
             parts.append(cleaned)
         }
         return parts.joined(separator: "\n\n")
-    }
-
-    private static func stripHTML(_ string: String) -> String {
-        string
-            .replacingOccurrences(of: "<br>", with: "\n", options: .caseInsensitive)
-            .replacingOccurrences(of: "<br/>", with: "\n", options: .caseInsensitive)
-            .replacingOccurrences(of: "<br />", with: "\n", options: .caseInsensitive)
-            .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
-            .replacingOccurrences(of: "&nbsp;", with: " ")
-            .replacingOccurrences(of: "&amp;", with: "&")
-            .replacingOccurrences(of: "&lt;", with: "<")
-            .replacingOccurrences(of: "&gt;", with: ">")
     }
 }

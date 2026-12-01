@@ -5,13 +5,12 @@
 
 import SwiftUI
 
-/// EVE calendar event cell — hierarchy: title → attendees/RSVP → schedule + calendar action.
+/// Compact EVE calendar event cell — title, owner, schedule, attendee summary (no inline RSVP).
 struct EveCalendarEventRow: View {
     let item: EveCalendarListItem
     let isSelected: Bool
-    var onSelect: () -> Void
+    var onOpenDetail: () -> Void
     var onToggleMacCalendar: () async throws -> Void
-    var onRespond: (Int, EveCalendarInvitationResponse) async throws -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isCalendarBusy = false
@@ -21,9 +20,7 @@ struct EveCalendarEventRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.md) {
             headerView
-            if !item.attendees.isEmpty {
-                attendeesView
-            }
+            summaryView
             footerView
         }
         .padding(.horizontal, DSSpacing.rowPaddingH)
@@ -31,13 +28,14 @@ struct EveCalendarEventRow: View {
         .opacity(item.isPast ? DSSpacing.pastOpacity : 1)
         .glassEffect(rowGlass, in: .rect(cornerRadius: DSSpacing.rowCorner))
         .accessibleAnimation(.spring(duration: 0.28), value: isSelected, reduceMotion: reduceMotion)
-        .accessibleAnimation(.easeInOut(duration: 0.2), value: item.attendees, reduceMotion: reduceMotion)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpenDetail)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(.accessibilityEveEventRow(item.title)))
         .accessibilityValue(accessibilityValueText)
-        .accessibilityHint(Text(.accessibilityEveEventHint))
+        .accessibilityHint(Text(LocalizedStringResource("Accessibility Eve Event Open Detail")))
         .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
-        .accessibilityAction(named: Text(.accessibilitySelected), onSelect)
+        .accessibilityAction(named: Text(.accessibilitySelected), onOpenDetail)
         .alert(alertMessage, isPresented: $showAlert) {
             Button(.ok, role: .cancel) {}
         }
@@ -68,6 +66,7 @@ struct EveCalendarEventRow: View {
                 parts.append(kind)
             }
         }
+        parts.append(item.attendeeSummaryLabel)
         if item.importance > 0 { parts.append(String(localized: .accessibilityImportantEvent)) }
         if item.isPast { parts.append(String(localized: .accessibilityPastDue)) }
         parts.append(
@@ -75,7 +74,6 @@ struct EveCalendarEventRow: View {
                 ? String(localized: .accessibilityInMacCalendar)
                 : String(localized: .accessibilityNotInMacCalendar)
         )
-        parts.append(item.characterNamesLabel)
         if isSelected { parts.append(String(localized: .accessibilitySelected)) }
         return Text(parts.joined(separator: ", "))
     }
@@ -121,21 +119,15 @@ struct EveCalendarEventRow: View {
                     .lineLimit(1)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onSelect)
         .accessibilityHidden(true)
     }
 
-    private var attendeesView: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            ForEach(item.attendees) { attendee in
-                EveCalendarAttendeeRow(
-                    attendee: attendee,
-                    isEnabled: !item.isPast,
-                    onRespond: onRespond
-                )
-            }
-        }
+    private var summaryView: some View {
+        Text(item.attendeeSummaryLabel)
+            .font(DSTypography.rowCaption)
+            .foregroundStyle(.secondary)
+            .lineLimit(2)
+            .accessibilityHidden(true)
     }
 
     private var footerView: some View {
@@ -149,8 +141,6 @@ struct EveCalendarEventRow: View {
                     .foregroundStyle(.tertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onSelect)
             .accessibilityHidden(true)
 
             Button {

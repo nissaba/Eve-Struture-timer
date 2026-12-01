@@ -10,12 +10,13 @@ struct EveCalendarListView: View {
     @EnvironmentObject private var accountStore: CharacterAccountStore
     @EnvironmentObject private var userFeedback: UserFeedback
     @StateObject private var viewModel = EveCalendarViewModel()
+    @State private var path = NavigationPath()
     @State private var selectedEventID: Int?
     @State private var searchText = ""
     @State private var reloadTask: Task<Void, Never>?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ZStack {
                 AppBackground()
                 content
@@ -31,6 +32,33 @@ struct EveCalendarListView: View {
                     }
                     .disabled(!accountStore.hasAnyAccount || viewModel.isLoading)
                     .accessibilityHint(Text(.accessibilityPullToRefresh))
+                }
+            }
+            .navigationDestination(for: Int.self) { eventId in
+                if let item = viewModel.events.first(where: { $0.eventId == eventId }) {
+                    EveCalendarEventDetailView(
+                        item: item,
+                        onToggleMacCalendar: {
+                            guard let live = viewModel.events.first(where: { $0.eventId == eventId })
+                            else { return }
+                            try await toggleMacCalendar(for: live)
+                        },
+                        onRespond: { characterId, response in
+                            guard let live = viewModel.events.first(where: { $0.eventId == eventId })
+                            else { return }
+                            try await respond(to: live, asCharacter: characterId, with: response)
+                        }
+                    )
+                } else {
+                    ContentUnavailableView {
+                        Label(.error, systemImage: "exclamationmark.triangle")
+                    } description: {
+                        Text(LocalizedStringResource("Calendar Detail Missing Event"))
+                    } actions: {
+                        Button(LocalizedStringResource("Calendar Detail Back To List")) {
+                            if !path.isEmpty { path.removeLast() }
+                        }
+                    }
                 }
             }
             .task(id: accountVisibilityKey) {
@@ -108,13 +136,13 @@ struct EveCalendarListView: View {
                                         EveCalendarEventRow(
                                             item: item,
                                             isSelected: selectedEventID == item.id,
-                                            onSelect: { selectedEventID = item.id },
+                                            onOpenDetail: {
+                                                selectedEventID = item.id
+                                                path.append(item.eventId)
+                                            },
                                             onToggleMacCalendar: {
                                                 try await toggleMacCalendar(for: item)
-                                            },
-                                        onRespond: { characterId, response in
-                                            try await respond(to: item, asCharacter: characterId, with: response)
-                                        }
+                                            }
                                         )
                                     }
                                 } header: {
@@ -183,8 +211,10 @@ struct EveCalendarListView: View {
         asCharacter characterId: Int,
         with response: EveCalendarInvitationResponse
     ) async throws {
+        // Prefer the live list item so RSVP updates stay in sync after refresh.
+        let live = viewModel.events.first(where: { $0.eventId == item.eventId }) ?? item
         try await viewModel.respond(
-            to: item,
+            to: live,
             asCharacter: characterId,
             with: response,
             accountStore: accountStore
@@ -195,8 +225,8 @@ struct EveCalendarListView: View {
         case .declined: .invitationDeclined
         case .tentative: .invitationMarkedTentative
         }
-        let name = item.attendees.first(where: { $0.characterId == characterId })?.characterName
-        let detail = name.map { "\($0) — \(item.title)" } ?? item.title
+        let name = live.attendees.first(where: { $0.characterId == characterId })?.characterName
+        let detail = name.map { "\($0) — \(live.title)" } ?? live.title
         userFeedback.showInvitationResponse(title, eventTitle: detail)
     }
 }
